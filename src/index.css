@@ -128,6 +128,15 @@ input[type="checkbox"]:checked::after {
   background-color: #FFFFFF !important;
 }
 
+.ant-collapse-title{
+    font-size: 24px;
+    line-height: 1.2;
+    font-weight: 500;
+    font-family: "Fira Sans";
+}
+
+
+
 
 
 .swiper-button-next,
@@ -136,6 +145,75 @@ input[type="checkbox"]:checked::after {
   height: 22px !important;
 
 }
+
+
+.filterCategory {
+  display: flex;
+  gap: 32px;
+}
+
+.category {
+  padding: 9px 18px;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.category.active {
+  background: #ffc715;
+  
+}
+
+.category:hover{
+  background: #ffc715;
+
+}
+
+
+.breadcrumbs {
+  max-width: 1200px;
+  margin: 20px auto;
+
+}
+
+.breadcrumbs > * {
+  display: inline-block;
+  margin-right: 10px;
+
+}
+
+.breadcrumbs .crumb:after {
+  content: '/';
+  margin-left: 10px;
+
+}
+
+.breadcrumbs .crumb:last-child:after {
+  display: none;
+}
+
+.breadcrumbs .crumb a {
+  color: #ddd;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

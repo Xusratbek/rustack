@@ -21,7 +21,7 @@ const Home = () => {
       <ProductDetail />
       <Products />
       <News />
-     
+
 
     </div>
   )

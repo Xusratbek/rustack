@@ -33,7 +33,7 @@ const Footer = () => {
               <span className='text-white'> О нас</span>
               <div className='flex gap-24 mt-6'>
                 <ul className='flex flex-col gap-3 text-white text-[14px] leading-[1] opacity-[0.9] transition-all duration-300 ease-in-out'>
-                  <Link >О компании ООО «Рустрак»</Link>
+                  <Link to={"/about"}>О компании ООО «Рустрак»</Link>
                   <Link >Новости</Link>
                   <Link >Наши партнёры</Link>
                   <Link>Производство</Link>

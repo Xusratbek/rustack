@@ -42,6 +42,7 @@ const Header = () => {
   const {t, i18n } = useTranslation();
 
   const currentLangCode = i18n.language?.slice(0, 2) || 'ru';
+
   const currentLanguage =
     languages.find((lang) => lang.code === currentLangCode) || languages[1];
 
@@ -166,17 +167,17 @@ const Header = () => {
 
         </div>
 
-        <div className='flex justify-between gap-[80px] max-lg:gap-[20px] items-center '>
-          <a ref={hoursModalRef} className='flex flex-col relative'>
-            <button onClick={() => setHoursModalOpen((v) => !v)} className='flex w-full max-lg:hidden items-center justify-end gap-1 '>
-              <span className='max-w-5xl text-[16px] leading-[1.3]'>{t("workingHours")}</span>
-              <img className='transition-transform duration-300 ease-out' style={{ transform: hoursModalOpen ? "rotate(180deg)" : "rotate(0deg)" }} src={arrow} alt="arrow" />
+        <div className='flex justify-between gap-[80px] max-lg:gap-[30px] items-center '>
+          <a ref={hoursModalRef} className='flex max-sm:hidden flex-col relative'>
+            <button onClick={() => setHoursModalOpen((v) => !v)} className='flex w-full max-sm:hidden max-lg:hidden items-center justify-end gap-1 '>
+              <span className='max-w-5xl max-sm:hidden text-[16px] leading-[1.3]'>{t("workingHours")}</span>
+              <img className='transition-transform max-sm:hidden duration-300 ease-out' style={{ transform: hoursModalOpen ? "rotate(180deg)" : "rotate(0deg)" }} src={arrow} alt="arrow" />
             </button>
-            <span className='text-[15px] text-right max-md:hidden max-w-5xl leading-[1.13] whitespace-nowrap max-lg:max-w-[156px] max-lg:whitespace-normal max-lg:text-end text-[#a2a2a2]'>
+            <span className='text-[15px] max-sm:hidden text-right max-md:hidden max-w-5xl leading-[1.13] whitespace-nowrap max-lg:max-w-[156px] max-lg:whitespace-normal max-lg:text-end text-[#a2a2a2]'>
               {t("adress")}
             </span>
             <div onClick={(e) => e.stopPropagation()} className={hoursModalOpen ? "flex flex-col gap-1 absolute right-0 top-5 text-end bg-white p-[14px] shadow-[0px_0px_24px_rgba(150,150,150,0.12)]" : "hidden"}>
-              <div className='fira text-[14px] font-normal leading-none'>
+              <div className='fira text-[14px]  font-normal leading-none'>
                 <span > {t("monFri")} :</span>
                 <span> {t("hour")} </span>
               </div>
@@ -189,13 +190,13 @@ const Header = () => {
 
 
           <div className='flex gap-4'>
-            <div className='flex flex-col max-md:hidden '>
+            <div className='flex max-sm:hidden flex-col  '>
               <div className='flex w-full items-center justify-end gap-1 '>
-                <span className=' text-[#a2a2a2] text-[16px] leading-[1.3]'>{t("forRegions")}:</span>
+                <span className=' text-[#a2a2a2] text-[16px] md:text-[15px]  leading-[1.3]'>{t("forRegions")}:</span>
                 <a className='text-[#a2a2a2] text-[15px] leading-[1.13]' href="tel:88005110525">8 (800)-511-05-25</a>
               </div>
-              <div className='flex max-lg:flex-col max-lg:items-end items-center gap-1 '>
-                <span className='text-left text-[#a2a2a2] text-[15px] whitespace-nowrap leading-[1.3]'>{t("nizhnyNovgorod")}:</span>
+              <div className='flex w-full   max-md:flex   items-center gap-1 '>
+                <span className='text-left text-[#a2a2a2] max-md:text-[15px] text-[15px] whitespace-nowrap leading-[1.3]'>{t("nizhnyNovgorod")}:</span>
 
                 <a className='text-[#a2a2a2] text-[15px] leading-[1.13] whitespace-nowrap ' href="tel:88005110525">8 (831) 235-25-51</a>
               </div>
