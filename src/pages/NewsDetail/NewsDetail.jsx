@@ -8,6 +8,7 @@ import 'swiper/css';
 import left from '../../assets/images/left.svg';
 import right from '../../assets/images/right.svg';
 import { findNewsBySlug, getMoreNews } from '../../data/newsData.js';
+import { getNewsTitle } from '../../utils/i18nHelpers.js';
 
 const NewsDetail = () => {
   const { t } = useTranslation();
@@ -58,7 +59,7 @@ const NewsDetail = () => {
         </button>
 
         <h1 className="fira mb-3 text-2xl sm:text-3xl lg:text-[34px] font-bold leading-tight text-black">
-          {article.title}
+          {getNewsTitle(t, article)}
         </h1>
 
         <time className="mb-8 block text-[14px] text-gray-900">
@@ -119,7 +120,7 @@ const NewsDetail = () => {
                   <div key={index} className="overflow-hidden rounded-[8px] bg-gray-100">
                     <img
                       src={block.src}
-                      alt={block.alt || article.title}
+                      alt={block.alt || getNewsTitle(t, article)}
                       className="w-full max-w-[440px] object-cover"
                     />
                   </div>
@@ -208,7 +209,7 @@ const NewsDetail = () => {
             <div className="overflow-hidden rounded-[12px] bg-gray-100">
               <img
                 src={article.img}
-                alt={article.title}
+                alt={getNewsTitle(t, article)}
                 className="h-[260px] sm:h-[380px] lg:h-[440px] w-full object-cover"
               />
             </div>
@@ -273,10 +274,10 @@ const NewsDetail = () => {
                   </time>
 
                   <h3
-                    title={item.title}
+                    title={getNewsTitle(t, item)}
                     className="fira mb-6 line-clamp-2 min-h-[44px] text-[16px] font-bold leading-[1.35] text-black transition group-hover:text-gray-700"
                   >
-                    {item.title}
+                    {getNewsTitle(t, item)}
                   </h3>
 
                   <span className="mt-auto inline-flex items-center gap-3 text-[15px] text-gray-400 transition group-hover:text-black">

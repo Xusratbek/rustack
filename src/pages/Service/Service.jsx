@@ -31,7 +31,7 @@ const Service = () => {
 
                     </div>
                     <p className='mb-6 sm:mb-[35px] text-base sm:text-[18px] max-w-[882px] fira leading-[1.5] '>{t("serviceAfter")}</p>
-                    <p className='text-base sm:text-[18px] leading-[1.5]  max-w-[882px] '>{t("serviceQuestionsPrefix")} <a className='text-base sm:text-[18px] leading-[1.5] fira' href="tel:88312250055" >8 (831) 225-00-55 (доб 610)</a> {t("orByEmail")} <a href="mailto:kb1@rtrf.ru">kb1@rtrf.ru</a> </p>
+                    <p className='text-base sm:text-[18px] leading-[1.5]  max-w-[882px] '>{t("serviceQuestionsPrefix")} <a className='text-base sm:text-[18px] leading-[1.5] fira' href="tel:88312250055" >8 (831) 225-00-55 ({t("phoneExt")} 610)</a> {t("orByEmail")} <a href="mailto:kb1@rtrf.ru">kb1@rtrf.ru</a> </p>
 
                 </div>
 
@@ -43,7 +43,7 @@ const Service = () => {
                             <p className='fira text-center text-[16px] leading-[130%] text-normal'>{t("serviceManagerRole")}</p>
                         </div>
                         <div className='flex flex-col items-center font-normal fira text-[16px] leading-[130%]'>
-                            <a  href="tel:88312352517" >(831) 225-00-55 (доб 124)</a>
+                            <a  href="tel:88312352517" >(831) 225-00-55 ({t("phoneExt")} 124)</a>
                             <a  href="mailto:info+8425@rtrf.ru">kb1@rtrf.ru</a>
                         </div>
                     </div>

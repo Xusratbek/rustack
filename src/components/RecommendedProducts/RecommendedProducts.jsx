@@ -12,6 +12,7 @@ import {
   getRecommendedProducts,
 } from '../../data/recommendedProducts.js';
 import QuoteModal from '../Modal/QuoteModal.jsx';
+import { getProductName } from '../../utils/i18nHelpers.js';
 
 const RecommendedProducts = ({
   title,
@@ -107,7 +108,7 @@ const RecommendedProducts = ({
                   >
                     <img
                       src={item.img}
-                      alt={item.name}
+                      alt={getProductName(t, item)}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                     {showFavorite && (
@@ -129,10 +130,10 @@ const RecommendedProducts = ({
                   <div className="flex flex-1 flex-col pt-4">
                     <Link
                       to={productUrl}
-                      title={item.name}
+                      title={getProductName(t, item)}
                       className="fira mb-3 line-clamp-2 min-h-[44px] text-[16px] leading-[1.35] text-black transition hover:text-gray-600"
                     >
-                      {item.name}
+                      {getProductName(t, item)}
                     </Link>
 
                     <p className="fira mb-5 text-[20px] font-bold leading-tight text-black">
@@ -166,7 +167,7 @@ const RecommendedProducts = ({
       <QuoteModal
         isOpen={Boolean(quoteProduct)}
         onClose={() => setQuoteProduct(null)}
-        productName={quoteProduct?.name}
+        productName={getProductName(t, quoteProduct)}
       />
     </section>
   );

@@ -8,6 +8,7 @@ import 'swiper/css';
 import left from '../../assets/images/left.svg';
 import right from '../../assets/images/right.svg';
 import newsData from '../../data/newsData.js';
+import { getNewsTitle } from '../../utils/i18nHelpers.js';
 
 const News = () => {
   const { t } = useTranslation();
@@ -71,7 +72,7 @@ const News = () => {
                   >
                     <img
                       src={item.img}
-                      alt={item.title}
+                      alt={getNewsTitle(t, item)}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   </Link>
@@ -83,10 +84,10 @@ const News = () => {
 
                     <Link
                       to={newsUrl}
-                      title={item.title}
+                      title={getNewsTitle(t, item)}
                       className="fira mb-5 line-clamp-3 min-h-[66px] text-[16px] font-bold leading-[1.35] text-black transition hover:text-gray-600"
                     >
-                      {item.title}
+                      {getNewsTitle(t, item)}
                     </Link>
 
                     <Link

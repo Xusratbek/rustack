@@ -129,12 +129,22 @@ const Header = () => {
     setCallModal(false)
   }
 
+  const closeMenuModal = () => {
+    setCatalogModal(false)
+    setAboutModal(false)
+    setMediaModal(false)
+  }
+
   const toggleCatalog = () => {
-    setCatalogModal(prev => !prev);
+    if (catalogModal || aboutModal || mediaModal) {
+      closeMenuModal()
+    } else {
+      setCatalogModal(true)
+    }
   };
 
   useEffect(() => {
-    const scrollClosed = callModal || catalogModal
+    const scrollClosed = callModal || catalogModal || aboutModal || mediaModal
 
     if (scrollClosed) {
       document.body.style.overflow = 'hidden'
@@ -146,7 +156,7 @@ const Header = () => {
     return () => {
       document.body.style.overflow = ''
     }
-  }, [callModal,catalogModal])
+  }, [callModal, catalogModal, aboutModal, mediaModal])
 
 
 
@@ -220,9 +230,9 @@ const Header = () => {
           <div>
             <button onClick={toggleCatalog} className='flex gap-4 max-lg:gap-1  px-5 py-2.5  bg-[#fec80b] rounded-sm border-none  items-center'>
               <div className='flex flex-col gap-1 items-center'>
-                <div className={`${catalogModal ? 'rotate-[45deg] relative top-1' : ''} burger-line `}></div>
-                <div className={`${catalogModal ? 'hidden' : ' '} burger-line duration-200`} ></div>
-                <div className={`${catalogModal ? 'rotate-[-45deg] relative top-[-2px]' : ''} burger-line`} ></div>
+                <div className={`${catalogModal || aboutModal || mediaModal ? 'rotate-[45deg] relative top-1' : ''} burger-line `}></div>
+                <div className={`${catalogModal || aboutModal || mediaModal ? 'hidden' : ' '} burger-line duration-200`} ></div>
+                <div className={`${catalogModal || aboutModal || mediaModal ? 'rotate-[-45deg] relative top-[-2px]' : ''} burger-line`} ></div>
 
               </div>
               <span className=' hidden sm:inline fira font-normal text-lg leading-[110%]   hover:bg-yellow '>{t("catalog")}</span>
@@ -246,16 +256,16 @@ const Header = () => {
                 </button>
               </li>
               <li className='flex items-center'>
-                <NavLink className='fira font-normal text-base leading-[130%]' to={"/service"}> {t("service")} </NavLink>
+                <NavLink onClick={closeMenuModal} className='fira font-normal text-base leading-[130%]' to={"/service"}> {t("service")} </NavLink>
               </li>
               <li className='flex items-center'>
-                <NavLink className='fira font-normal text-base leading-[130%]' to={"/remont"}> {t("repair")} </NavLink>
+                <NavLink onClick={closeMenuModal} className='fira font-normal text-base leading-[130%]' to={"/remont"}> {t("repair")} </NavLink>
               </li>
               <li className='flex items-center'>
-                <NavLink className='fira font-normal text-base leading-[130%]' to={"/news"}> {t("news")} </NavLink>
+                <NavLink onClick={closeMenuModal} className='fira font-normal text-base leading-[130%]' to={"/news"}> {t("news")} </NavLink>
               </li>
               <li className='flex items-center'>
-                <NavLink className='fira font-normal text-base leading-[130%]' to={"/contact"}> {t("contacts")} </NavLink>
+                <NavLink onClick={closeMenuModal} className='fira font-normal text-base leading-[130%]' to={"/contact"}> {t("contacts")} </NavLink>
               </li>
 
             </ul>
@@ -295,7 +305,7 @@ const Header = () => {
         </div>
       </div>
       <Modal closeCallModal={closeCallModal} callModal={callModal} />
-      <CatologModal catalogModal={catalogModal} aboutModal={aboutModal} mediaModal={mediaModal} />
+      <CatologModal catalogModal={catalogModal} aboutModal={aboutModal} mediaModal={mediaModal} closeMenu={closeMenuModal} />
     </>
   )
 }

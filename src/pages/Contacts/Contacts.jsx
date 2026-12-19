@@ -1,6 +1,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import contactdata from '../../data/contact.json'
+import { formatPhoneExt } from '../../utils/i18nHelpers.js'
 
 const Contacts = () => {
   const { t } = useTranslation();
@@ -50,15 +51,15 @@ const Contacts = () => {
         <h2 className='fira text-2xl sm:text-[32px] mb-5 sm:mb-[32px] leading-[1.18] font-medium '>{t("employees")}</h2>
         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'>
           {
-            contactdata.map((item) => (
-              <div className='shadow-[0_0_24px_rgba(150,150,150,0.12)] p-4 w-full min-h-[340px] h-full flex flex-col justify-between gap-4 bg-[#ffffff] border border-solid rounded-[8px] border-[#ebebeb]'>
+            contactdata.map((item, idx) => (
+              <div key={idx} className='shadow-[0_0_24px_rgba(150,150,150,0.12)] p-4 w-full min-h-[340px] h-full flex flex-col justify-between gap-4 bg-[#ffffff] border border-solid rounded-[8px] border-[#ebebeb]'>
                 <div className='flex flex-col items-center '>
                   <img className='w-[139px] h-[139px]' src={item.img} alt="" />
-                  <h4 className='text-[24px] text-center  leading-[1.2] font-medium fira '>{item.full_name}</h4>
-                  <span className='text-[16px] text-center leading-[1.3] text-[#a2a2a2] fira'>{item.position}</span>
+                  <h4 className='text-[24px] text-center  leading-[1.2] font-medium fira '>{t(`employee_${idx}_name`, { defaultValue: item.full_name })}</h4>
+                  <span className='text-[16px] text-center leading-[1.3] text-[#a2a2a2] fira'>{t(`employee_${idx}_pos`, { defaultValue: item.position })}</span>
                 </div>
                 <div className='text-center text-[16px] leading-[1.3] fira flex flex-col '>
-                  <a href={`tel:${item.phone}`} >{item.phone}</a>
+                  <a href={`tel:${item.phone}`} >{formatPhoneExt(t, item.phone)}</a>
                   <a href={`tel:${item.mobile}`} >{item.mobile}</a>
                   <a href={`mailto:${item.email}`} >{item.email}</a>
                 </div>

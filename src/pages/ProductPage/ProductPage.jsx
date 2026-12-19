@@ -9,6 +9,11 @@ import {
 } from '../../data/recommendedProducts.js';
 import RecommendedProducts from '../../components/RecommendedProducts/RecommendedProducts.jsx';
 import QuoteModal from '../../components/Modal/QuoteModal.jsx';
+import {
+  getProductName,
+  getProductTitle,
+  getSpecValue,
+} from '../../utils/i18nHelpers.js';
 
 const ProductPage = () => {
   const { t } = useTranslation();
@@ -53,6 +58,8 @@ const ProductPage = () => {
   }
 
   const { product } = match;
+  const localizedName = getProductName(t, product);
+  const localizedTitle = getProductTitle(t, product);
   const specLabel = (rawLabel) => t(`spec_${rawLabel}`, { defaultValue: rawLabel });
   const rawPrice = formatProductPrice(product);
   const displayPrice = rawPrice === 'Price upon request' ? t('priceUponRequest') : rawPrice;
@@ -156,7 +163,7 @@ const ProductPage = () => {
       {/* Hero section */}
       <section className="container max-sm:px-4 px-4 xl:px-0 pt-4 pb-12 md:pb-16">
         <h1 className="fira mb-6 md:mb-8 text-2xl sm:text-3xl lg:text-[34px] font-bold uppercase leading-tight text-black">
-          {product.name}
+          {localizedName}
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -165,7 +172,7 @@ const ProductPage = () => {
             <div className="overflow-hidden rounded-[12px] bg-gray-100">
               <img
                 src={product.img}
-                alt={product.name}
+                alt={localizedName}
                 className="h-[280px] sm:h-[420px] lg:h-[520px] w-full object-cover"
               />
             </div>
@@ -205,7 +212,7 @@ const ProductPage = () => {
                   >
                     <dt className="text-gray-700 shrink-0">{specLabel(spec.label)}</dt>
                     <dd className="text-right font-normal text-black break-words">
-                      {spec.value}
+                      {getSpecValue(t, spec.value)}
                     </dd>
                   </div>
                 ))}
@@ -225,7 +232,7 @@ const ProductPage = () => {
           <div className="overflow-hidden rounded-[8px] border border-[#e5e7eb] bg-white">
             <div className="bg-[#FEC80B] px-6 py-4 text-center">
               <h3 className="fira text-base sm:text-lg font-semibold text-black">
-                {product.title || product.name}
+                {localizedTitle}
               </h3>
             </div>
 
@@ -239,7 +246,7 @@ const ProductPage = () => {
                     {specLabel(row.label)}
                   </div>
                   <div className="px-6 py-4 sm:py-5 text-[14px] sm:text-[15px] leading-relaxed text-black sm:text-center flex items-center sm:justify-center">
-                    {row.value}
+                    {getSpecValue(t, row.value)}
                   </div>
                 </div>
               ))}
@@ -258,7 +265,7 @@ const ProductPage = () => {
       <QuoteModal
         isOpen={quoteOpen}
         onClose={() => setQuoteOpen(false)}
-        productName={product.name}
+        productName={localizedName}
       />
 
       {showScrollTop && (

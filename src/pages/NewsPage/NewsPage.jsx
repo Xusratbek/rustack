@@ -7,6 +7,7 @@ import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
 import newsData from '../../data/newsData.js';
+import { getNewsTitle } from '../../utils/i18nHelpers.js';
 
 const ITEMS_PER_BATCH = 8;
 
@@ -70,7 +71,7 @@ const NewsPage = () => {
                     >
                       <img
                         src={item.img}
-                        alt={item.title}
+                        alt={getNewsTitle(t, item)}
                         className="h-full w-full object-cover"
                       />
                     </Link>
@@ -88,7 +89,7 @@ const NewsPage = () => {
                 to={`/news/${activeFeatured.slug}`}
                 className="fira mb-8 lg:mb-12 text-xl sm:text-2xl lg:text-[26px] font-bold leading-snug text-black transition hover:text-gray-700"
               >
-                {activeFeatured.title}
+                {getNewsTitle(t, activeFeatured)}
               </Link>
 
               <Link
@@ -120,7 +121,7 @@ const NewsPage = () => {
                 >
                   <img
                     src={item.img}
-                    alt={item.title}
+                    alt={getNewsTitle(t, item)}
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </Link>
@@ -132,10 +133,10 @@ const NewsPage = () => {
 
                   <Link
                     to={newsUrl}
-                    title={item.title}
+                    title={getNewsTitle(t, item)}
                     className="fira mb-5 line-clamp-3 min-h-[64px] text-[16px] font-bold leading-[1.35] text-black transition hover:text-gray-600"
                   >
-                    {item.title}
+                    {getNewsTitle(t, item)}
                   </Link>
 
                   <Link

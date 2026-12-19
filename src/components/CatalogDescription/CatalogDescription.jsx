@@ -4,6 +4,11 @@ import { useTranslation } from 'react-i18next';
 import data from '../../data/categories.js';
 import QuoteModal from '../Modal/QuoteModal.jsx';
 import {
+  getFilterLabel,
+  getFilterOption,
+  getProductName,
+} from '../../utils/i18nHelpers.js';
+import {
   List,
   LayoutGrid,
   ShoppingCart,
@@ -11,6 +16,9 @@ import {
   Heart,
   Check,
   Download,
+  SlidersHorizontal,
+  RotateCcw,
+  X,
 } from 'lucide-react';
 
 const categoryList = data?.[0] ? Object.values(data[0]) : [];
@@ -67,6 +75,7 @@ const CatalogPage = () => {
   const [brandSearch, setBrandSearch] = useState('');
   const [sortBy, setSortBy] = useState('brand');
   const [isSortOpen, setIsSortOpen] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [favorites, setFavorites] = useState([]);
   const [quoteProduct, setQuoteProduct] = useState(null);
   const sortRef = useRef(null);
@@ -94,6 +103,7 @@ const CatalogPage = () => {
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         setIsSortOpen(false);
+        setIsFilterOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -103,6 +113,17 @@ const CatalogPage = () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
+
+  useEffect(() => {
+    if (isFilterOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isFilterOpen]);
 
   // Faqat Show products bosilganda yangilanadigan appliedFilters bo'yicha filtrlanadi
   const filteredModels = useMemo(() => {
@@ -227,6 +248,7 @@ const CatalogPage = () => {
 
   const handleShowProducts = () => {
     setAppliedFilters({ ...selectedFilters });
+    setIsFilterOpen(false);
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -237,22 +259,121 @@ const CatalogPage = () => {
     const raw = formatPrice(model);
     return raw === 'Price upon request' ? t('priceUponRequest') : raw;
   };
-  const translateFilterLabel = (key) => {
-    if (key === 'Brand') return t('brand');
-    if (key === 'Gross weight, tons') return t('grossWeightTons');
-    if (key === 'Platform length, m') return t('platformLengthM');
-    return key;
-  };
+  const translateFilterLabel = (key) => getFilterLabel(t, key);
   const hasActiveFilters =
     Object.keys(selectedFilters).length > 0 ||
     Object.keys(appliedFilters).length > 0;
+  const activeFilterCount = Object.values(selectedFilters).reduce(
+    (sum, vals) => sum + (vals?.length || 0),
+    0
+  );
+
+  const renderFilterFields = () =>
+    filters.map((filter, idx) => {
+      if (!filter.options || filter.options.length === 0) return null;
+
+      const isBrandFilter = !filter.label;
+      const filterKey = filter.label || 'Brand';
+
+      const visibleOptions = isBrandFilter
+        ? filter.options.filter((opt) =>
+            String(opt).toLowerCase().includes(brandSearch.toLowerCase())
+          )
+        : filter.options;
+
+      return (
+        <div
+          key={idx}
+          className="mb-8 last:mb-6 w-full text-left"
+          style={{ marginLeft: 0, paddingLeft: 0 }}
+        >
+          <h3 className="fira font-bold text-[17px] text-black mb-4 text-left leading-tight">
+            {translateFilterLabel(filterKey)}
+          </h3>
+
+          {isBrandFilter && (
+            <div className="relative mb-5 w-full">
+              <input
+                type="text"
+                value={brandSearch}
+                onChange={(e) => setBrandSearch(e.target.value)}
+                placeholder={t('find')}
+                className="w-full box-border border border-[#bdbdbd] rounded-[4px] px-3.5 py-2.5 pr-10 text-[15px] text-black placeholder:text-[#999999] outline-none focus:border-black transition"
+              />
+              <Search
+                size={20}
+                strokeWidth={1.6}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-black pointer-events-none"
+              />
+            </div>
+          )}
+
+          <div
+            className="flex flex-col items-start gap-3 w-full"
+            style={{ margin: 0, padding: 0 }}
+          >
+            {visibleOptions.map((option) => {
+              const isChecked = (selectedFilters[filterKey] || []).includes(option);
+
+              return (
+                <label
+                  key={option}
+                  style={{
+                    position: 'relative',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    justifyContent: 'flex-start',
+                    gap: '12px',
+                    width: '100%',
+                    margin: 0,
+                    padding: 0,
+                    textAlign: 'left',
+                  }}
+                  className="cursor-pointer select-none text-[15px] leading-[22px] text-black hover:text-gray-700"
+                >
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={() => handleFilterChange(filterKey, option)}
+                    style={hiddenInputStyle}
+                    className="peer"
+                  />
+                  <span
+                    style={{ margin: 0, padding: 0 }}
+                    className={`w-[22px] h-[22px] shrink-0 box-border rounded-[3px] border flex items-center justify-center transition peer-focus-visible:ring-2 peer-focus-visible:ring-[#fec80b] peer-focus-visible:ring-offset-1 ${
+                      isChecked
+                        ? 'bg-[#fec80b] border-[#fec80b]'
+                        : 'bg-white border-[#bdbdbd]'
+                    }`}
+                  >
+                    {isChecked && (
+                      <Check size={14} strokeWidth={2.8} className="text-black" />
+                    )}
+                  </span>
+                  <span
+                    style={{ margin: 0, padding: 0 }}
+                    className="flex-1 min-w-0 text-left break-words"
+                  >
+                    {getFilterOption(t, option)}
+                  </span>
+                </label>
+              );
+            })}
+
+            {visibleOptions.length === 0 && (
+              <p className="text-xs text-gray-400">{t('noMatchesFound')}</p>
+            )}
+          </div>
+        </div>
+      );
+    });
 
   return (
     <section className="container px-4 xl:px-0 py-6">
       {/* Yuqori qism: Sarlavha va Sort */}
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 sm:gap-6">
-          <h1 className="fira text-2xl sm:text-3xl md:text-4xl font-medium mt-2">
+      <div className="mb-6 flex flex-col gap-4 lg:mb-8 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-baseline gap-3 sm:gap-6">
+          <h1 className="fira text-2xl sm:text-3xl md:text-4xl font-bold mt-2">
             {t(`cat_${category.slug}`, { defaultValue: category.title })}
           </h1>
           <p className="text-gray-400 mt-1">
@@ -260,7 +381,29 @@ const CatalogPage = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-4 sm:gap-8 lg:gap-16">
+        <div className="flex flex-wrap items-center justify-between gap-4 lg:justify-end sm:gap-8 lg:gap-16">
+          {/* Planshet va mobil uchun Filter tugmasi */}
+          <button
+            type="button"
+            onClick={() => setIsFilterOpen(true)}
+            aria-label={t('filters')}
+            aria-expanded={isFilterOpen}
+            className="flex lg:hidden items-center gap-3 bg-transparent border-0 p-0 cursor-pointer group"
+          >
+            <span className="relative flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[4px] bg-[#fec80b] text-black transition group-hover:bg-[#f0bc00]">
+              <SlidersHorizontal size={20} strokeWidth={2} />
+              {activeFilterCount > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-black px-1 text-[11px] font-semibold text-white">
+                  {activeFilterCount}
+                </span>
+              )}
+            </span>
+            <span className="fira text-[16px] font-medium text-black">
+              {t('filter')}
+            </span>
+          </button>
+
+          <div className="flex items-center gap-4 sm:gap-6 lg:gap-12">
           <div ref={sortRef} className="relative flex gap-2 items-center">
             <p className="text-gray-400">{t('sortBy')}</p>
             <button
@@ -334,111 +477,15 @@ const CatalogPage = () => {
               <LayoutGrid size={19} fill="currentColor" stroke="currentColor" />
             </button>
           </div>
+          </div>
         </div>
       </div>
 
-      {/* Asosiy kontent: Chap sidebar + O'ng tomonda mahsulotlar */}
+      {/* Asosiy kontent: Chap sidebar (desktop) + O'ng tomonda mahsulotlar */}
       <div className="flex flex-col lg:flex-row gap-8 items-start">
-        {/* CHAP SIDEBAR */}
-        <aside className="w-full lg:w-[290px] shrink-0 bg-white rounded-[4px] px-6 py-7 shadow-[0_4px_24px_rgba(0,0,0,0.06)] text-left">
-          {filters.map((filter, idx) => {
-            if (!filter.options || filter.options.length === 0) return null;
-
-            const isBrandFilter = !filter.label;
-            const filterKey = filter.label || 'Brand';
-
-            const visibleOptions = isBrandFilter
-              ? filter.options.filter((opt) =>
-                  String(opt).toLowerCase().includes(brandSearch.toLowerCase())
-                )
-              : filter.options;
-
-            return (
-              <div
-                key={idx}
-                className="mb-8 last:mb-6 w-full text-left"
-                style={{ marginLeft: 0, paddingLeft: 0 }}
-              >
-                <h3 className="fira font-bold text-[17px] text-black mb-4 text-left leading-tight">
-                  {translateFilterLabel(filterKey)}
-                </h3>
-
-                {isBrandFilter && (
-                  <div className="relative mb-5 w-full">
-                    <input
-                      type="text"
-                      value={brandSearch}
-                      onChange={(e) => setBrandSearch(e.target.value)}
-                      placeholder={t('find')}
-                      className="w-full box-border border border-[#bdbdbd] rounded-[4px] px-3.5 py-2.5 pr-10 text-[15px] text-black placeholder:text-[#999999] outline-none focus:border-black transition"
-                    />
-                    <Search
-                      size={20}
-                      strokeWidth={1.6}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-black pointer-events-none"
-                    />
-                  </div>
-                )}
-
-                <div
-                  className="flex flex-col items-start gap-3 w-full"
-                  style={{ margin: 0, padding: 0 }}
-                >
-                  {visibleOptions.map((option) => {
-                    const isChecked = (selectedFilters[filterKey] || []).includes(option);
-
-                    return (
-                      <label
-                        key={option}
-                        style={{
-                          position: 'relative',
-                          display: 'flex',
-                          alignItems: 'flex-start',
-                          justifyContent: 'flex-start',
-                          gap: '12px',
-                          width: '100%',
-                          margin: 0,
-                          padding: 0,
-                          textAlign: 'left',
-                        }}
-                        className="cursor-pointer select-none text-[15px] leading-[22px] text-black hover:text-gray-700"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => handleFilterChange(filterKey, option)}
-                          style={hiddenInputStyle}
-                          className="peer"
-                        />
-                        <span
-                          style={{ margin: 0, padding: 0 }}
-                          className={`w-[22px] h-[22px] shrink-0 box-border rounded-[3px] border flex items-center justify-center transition peer-focus-visible:ring-2 peer-focus-visible:ring-[#fec80b] peer-focus-visible:ring-offset-1 ${
-                            isChecked
-                              ? 'bg-[#fec80b] border-[#fec80b]'
-                              : 'bg-white border-[#bdbdbd]'
-                          }`}
-                        >
-                          {isChecked && (
-                            <Check size={14} strokeWidth={2.8} className="text-black" />
-                          )}
-                        </span>
-                        <span
-                          style={{ margin: 0, padding: 0 }}
-                          className="flex-1 min-w-0 text-left break-words"
-                        >
-                          {option}
-                        </span>
-                      </label>
-                    );
-                  })}
-
-                  {visibleOptions.length === 0 && (
-                    <p className="text-xs text-gray-400">{t('noMatchesFound')}</p>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+        {/* DESKTOP SIDEBAR */}
+        <aside className="hidden lg:block w-[290px] shrink-0 bg-white rounded-[4px] px-6 py-7 shadow-[0_4px_24px_rgba(0,0,0,0.06)] text-left">
+          {renderFilterFields()}
 
           <div className="pt-1 flex flex-col gap-2 w-full">
             <button
@@ -498,7 +545,7 @@ const CatalogPage = () => {
                       {model.img && (
                         <img
                           src={model.img}
-                          alt={model.title || model.name}
+                          alt={getProductName(t, model)}
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       )}
@@ -525,7 +572,7 @@ const CatalogPage = () => {
                         to={productUrl}
                         className="fira text-[20px] font-medium text-gray-900 hover:text-gray-600 leading-snug mb-5 transition"
                       >
-                        {model.name}
+                        {getProductName(t, model)}
                       </Link>
 
                       <div className="flex flex-col gap-2.5 text-[13px]">
@@ -544,7 +591,7 @@ const CatalogPage = () => {
                             </span>
                             <span className="flex-1 border-b border-dotted border-gray-300 mx-2" />
                             <span className="text-gray-600 shrink-0">
-                              {model.vehicle_length} x {model.vehicle_width} x {model.vehicle_height} mm
+                              {model.vehicle_length} x {model.vehicle_width} x {model.vehicle_height} {t('unit_mm')}
                             </span>
                           </div>
                         )}
@@ -589,7 +636,7 @@ const CatalogPage = () => {
             </div>
           ) : (
             /* GRID VIEW (DEFAULT) */
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 min-[880px]:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-5 xl:gap-6">
               {sortedModels.map((model) => {
                 const favKey = `${category.slug}-${model.id}`;
                 const isFav = favorites.includes(favKey);
@@ -607,7 +654,7 @@ const CatalogPage = () => {
                       {model.img && (
                         <img
                           src={model.img}
-                          alt={model.title || model.name}
+                          alt={getProductName(t, model)}
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       )}
@@ -632,10 +679,10 @@ const CatalogPage = () => {
                     <div className="px-4 pt-4 pb-4 flex flex-col flex-1">
                       <Link
                         to={productUrl}
-                        title={model.name}
+                        title={getProductName(t, model)}
                         className="fira text-[15px] leading-[1.35] text-gray-900 hover:text-gray-600 line-clamp-2 min-h-[41px] mb-2 transition"
                       >
-                        {model.name}
+                        {getProductName(t, model)}
                       </Link>
 
                       <h3 className="text-[19px] fira font-semibold text-black leading-tight mb-4">
@@ -673,10 +720,58 @@ const CatalogPage = () => {
         </div>
       </div>
 
+      {/* Planshet va mobil uchun chapdan ochiluvchi to'liq ekran Filter modali */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('filters')}
+        aria-hidden={!isFilterOpen}
+        className={`fixed inset-0 z-[100] flex flex-col bg-white lg:hidden transition-transform duration-300 ease-out ${
+          isFilterOpen ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none'
+        }`}
+      >
+        <div className="flex items-center justify-between bg-black px-5 py-4 text-white shrink-0">
+          <h2 className="fira text-[20px] font-semibold leading-tight">
+            {t('filters')}
+          </h2>
+          <button
+            type="button"
+            onClick={() => setIsFilterOpen(false)}
+            aria-label={t('close')}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-white hover:bg-white/10 transition bg-transparent border-0 cursor-pointer"
+          >
+            <X size={22} strokeWidth={2} />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-5 bg-white">
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="mb-6 inline-flex items-center gap-2 bg-transparent border-0 p-0 text-[15px] text-gray-400 hover:text-black transition cursor-pointer"
+          >
+            <RotateCcw size={16} strokeWidth={1.8} />
+            <span>{t('resetShort')}</span>
+          </button>
+
+          {renderFilterFields()}
+        </div>
+
+        <div className="shrink-0 border-t border-gray-100 bg-white px-5 py-4">
+          <button
+            type="button"
+            onClick={handleShowProducts}
+            className="w-full rounded-[4px] bg-[#fec80b] py-3.5 fira text-[16px] font-medium text-black transition hover:bg-[#f0bc00] cursor-pointer"
+          >
+            {t('showProducts')}
+          </button>
+        </div>
+      </div>
+
       <QuoteModal
         isOpen={Boolean(quoteProduct)}
         onClose={() => setQuoteProduct(null)}
-        productName={quoteProduct?.name}
+        productName={quoteProduct ? getProductName(t, quoteProduct) : ''}
       />
     </section>
   );

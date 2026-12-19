@@ -82,12 +82,12 @@ const About = () => {
                     className="my-about mt-10 md:mt-24 "
                 >
                     {
-                        aboutdata.map((item) => (
-                            <SwiperSlide>
+                        aboutdata.map((item, idx) => (
+                            <SwiperSlide key={idx}>
                                 <div className='h-[373px] border border-solid border-[#ebebeb] rounded-md pt-12 px-4 pb-4'>
                                     <img src={item.img} alt="" />
-                                    <h3 className='fira text-[24px] leading-[1.2] font-medium mt-12 max-w-[259px]'>{item.name}</h3>
-                                    <p className='max-w-[259px] leading-[1.3] text-[16px] fira mt-4'>{item.description}</p>
+                                    <h3 className='fira text-[24px] leading-[1.2] font-medium mt-12 max-w-[259px]'>{t(`about_card_${idx}_name`, { defaultValue: item.name })}</h3>
+                                    <p className='max-w-[259px] leading-[1.3] text-[16px] fira mt-4'>{t(`about_card_${idx}_desc`, { defaultValue: item.description })}</p>
                                 </div>
                             </SwiperSlide>
                         ))

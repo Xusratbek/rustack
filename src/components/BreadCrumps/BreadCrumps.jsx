@@ -7,6 +7,7 @@ import {
   formatCategoryTitle,
 } from '../../data/recommendedProducts.js';
 import { findNewsBySlug } from '../../data/newsData.js';
+import { getNewsTitle, getProductName } from '../../utils/i18nHelpers.js';
 
 const routeKeyMap = {
   catalog: 'catalog',
@@ -48,12 +49,12 @@ const BreadCrumps = () => {
 
     if (pathnames[0] === 'catalog' && index === 2) {
       const match = findProductBySlugs(pathnames[1], segment);
-      if (match?.product?.name) return match.product.name;
+      if (match?.product) return getProductName(t, match.product);
     }
 
     if (pathnames[0] === 'news' && index === 1) {
       const article = findNewsBySlug(segment);
-      if (article?.title) return article.title;
+      if (article) return getNewsTitle(t, article);
     }
 
     const mappedKey = routeKeyMap[segment.toLowerCase()];

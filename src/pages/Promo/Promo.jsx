@@ -8,7 +8,7 @@ const Promo = () => {
     <section className='container px-4 xl:px-0 pb-10'>
         <h1 className='text-2xl sm:text-[32px] leading-[1.18] font-medium fira mb-5 sm:mb-[32px]'>{t("promoTitle")}</h1>
         <div className='mb-8 sm:mb-[40px]'>
-            <h3 className='text-xl sm:text-[24px] leading-[1.2] fira font-medium my-[10px]'>OOO РУСТРАК</h3>
+            <h3 className='text-xl sm:text-[24px] leading-[1.2] fira font-medium my-[10px]'>{t("promoCompanyName")}</h3>
             <a target="_blank" className='underline text-base sm:text-[18px] leading-[1.5] fira break-words' href="https://rtrf.ru/upload/iblock/dc7/05zscdtqwo09vw8ebd2dob3xwxa9c9wt.pdf">{t("promoMainLink")}</a>
         </div>
         <div className='flex flex-col mb-8 sm:mb-[40px]'>

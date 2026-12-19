@@ -63,7 +63,7 @@ const Categories = () => {
                 className='relative block h-[300px] sm:h-[340px] rounded-lg border border-[#E5E5E5] bg-white overflow-hidden hover:shadow-md transition-shadow duration-300'
               >
                 <div className='p-4 sm:p-5'>
-                  <h3 className='fira text-xl sm:text-2xl leading-tight text-black'>
+                  <h3 className='fira text-lg sm:text-xl xl:text-[22px] leading-tight text-black break-words'>
                     {t(`cat_${item.slug}`, { defaultValue: item.title.replace(/-/g, ' ') })}
                   </h3>
                   <p className='text-gray-400 mt-1'>
