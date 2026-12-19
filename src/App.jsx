@@ -21,16 +21,14 @@ import Promo from "./pages/Promo/Promo.jsx"
 import Info from "./pages/Info/Info.jsx"
 import BreadCrumps from "./components/BreadCrumps/BreadCrumps.jsx"
 import News from "./components/News/News.jsx"
+import Catalog from "./pages/Catalog/Catalog.jsx"
+import CatalogDescription from "./components/CatalogDescription/CatalogDescription.jsx"
 
 
 
 function App() {
 
   const location = useLocation()
-
-
-
-
 
   return (
     <>
@@ -56,6 +54,10 @@ function App() {
           <Route path="/promo" element={<Promo/>} />
           <Route path="/info" element={<Info/>} />
           <Route path="/news" element={<News/>} />
+          <Route path="/catalog" element={<Catalog/>} />
+          <Route path="/catalog/:slug" element={<CatalogDescription/>} />
+
+
           
         </Routes>
       </main>

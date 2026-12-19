@@ -103,8 +103,15 @@ input[type="checkbox"]:checked::after {
 
 
 .my-swiper{
-  
   height: max-content;
+}
+
+.my-swiper__slide{
+  border: 1px solid #ebebeb; 
+}
+
+.my-swiper__img{
+  text-align: end;
 }
 
 .my-about{

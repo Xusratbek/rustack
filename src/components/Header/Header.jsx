@@ -1,7 +1,7 @@
 import logo from '../../assets/images/logo.png'
 import arrow from '../../assets/icons/arrow.png'
 import phone from '../../assets/icons/phone.svg'
-import cart from '../../assets/icons/cart.svg'
+
 import favorites from '../../assets/icons/favorites.svg'
 import { useState, useEffect, useRef } from 'react'
 import Modal from '../Modal/Modal'
@@ -15,6 +15,7 @@ import search from '../../assets/icons/search.svg'
 import ru from "../../assets/icons/ru.svg"
 import us from "../../assets/icons/us.svg"
 import uz from "../../assets/icons/uz.svg"
+import { ShoppingCart } from 'lucide-react'
 
 
 
@@ -251,7 +252,7 @@ const Header = () => {
                 <NavLink className='fira font-normal text-base leading-[130%]' to={"/remont"}> {t("repair")} </NavLink>
               </li>
               <li className='flex items-center'>
-                <NavLink className='fira font-normal text-base leading-[130%]' to={""}> {t("news")} </NavLink>
+                <NavLink className='fira font-normal text-base leading-[130%]' to={"/news"}> {t("news")} </NavLink>
               </li>
               <li className='flex items-center'>
                 <NavLink className='fira font-normal text-base leading-[130%]' to={"/contact"}> {t("contacts")} </NavLink>
@@ -271,7 +272,7 @@ const Header = () => {
           <button className='max-md:block hidden'>
             <SearchOutlined className='text-3xl' />
           </button>
-          <NavLink to={""} > <img className='w-[30px] h-[30px]' src={cart} alt="" /> </NavLink>
+          <NavLink to={""} > <ShoppingCart /> </NavLink>
           <NavLink to={""} > <img className='w-[30px] h-[30px]' src={favorites} alt="" /> </NavLink>
           <Dropdown
             menu={{

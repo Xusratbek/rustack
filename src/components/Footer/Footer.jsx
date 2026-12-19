@@ -34,19 +34,19 @@ const Footer = () => {
               <div className='flex gap-24 mt-6'>
                 <ul className='flex flex-col gap-3 text-white text-[14px] leading-[1] opacity-[0.9] transition-all duration-300 ease-in-out'>
                   <Link to={"/about"}>О компании ООО «Рустрак»</Link>
-                  <Link >Новости</Link>
-                  <Link >Наши партнёры</Link>
-                  <Link>Производство</Link>
-                  <Link>Поставщикам и партнёрам</Link>
-                  <Link> Отзывы</Link>
-                  <Link> Сертификаты</Link>
+                  <Link to={"/news"} >Новости</Link>
+                  <Link to={"/partners"}>Наши партнёры</Link>
+                  <Link to={"/production"}>Производство</Link>
+                  <Link to={"/suppliers"}>Поставщикам и партнёрам</Link>
+                  <Link to={"/reviews"}> Отзывы</Link>
+                  <Link to={"/cert"}> Сертификаты</Link>
                 </ul>
                 <ul className='flex flex-col gap-3 text-white text-[14px] leading-[1] opacity-[0.9] transition-all duration-300 ease-in-out '>
-                  <Link> Вакансии</Link>
-                  <Link> Кредит и лизинг</Link>
-                  <Link> Сервис</Link>
-                  <Link> Ремонт</Link>
-                  <Link> Контакты</Link>
+                  <Link to={"/vacancies"}> Вакансии</Link>
+                  <Link to={"/leasing"}> Кредит и лизинг</Link>
+                  <Link to={"/service"}> Сервис</Link>
+                  <Link to={"/remont"}> Ремонт</Link>
+                  <Link to={"/contacts"}> Контакты</Link>
                  
 
                 </ul>
@@ -55,9 +55,9 @@ const Footer = () => {
             <div>
               <span className='text-white'> Медиа</span>
               <ul className='flex flex-col gap-3 mt-6  text-white text-[14px] leading-[1] opacity-[0.9] transition-all duration-300 ease-in-out'>
-                <Link>Фотогалерея</Link>
-                <Link>Видео</Link>
-                <Link>Рекламные материалы</Link>
+                <Link to={"/photogallery"}>Фотогалерея</Link>
+                <Link to={"/video"}>Видео</Link>
+                <Link to={"/promo"}>Рекламные материалы</Link>
               </ul>
             </div>
 

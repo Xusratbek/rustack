@@ -1,0 +1,640 @@
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useParams } from 'react-router-dom';
+import data from '../../data/categories.js';
+import {
+  List,
+  LayoutGrid,
+  ShoppingCart,
+  Search,
+  Heart,
+  Check,
+  Download,
+} from 'lucide-react';
+
+const categoryList = data?.[0] ? Object.values(data[0]) : [];
+
+const sortItems = [
+  { key: 'popularity', label: 'By popularity' },
+  { key: 'newest', label: 'Newest first' },
+  { key: 'in_stock', label: 'In stock' },
+  { key: 'price_asc', label: 'Price: Low to High' },
+  { key: 'brand', label: 'By brand' },
+];
+
+const getBrandName = (model) => {
+  const knownBrands = [
+    'KAMAZ', 'MAZ', 'GAZ', 'JAC', 'DAEWOO', 'FOTON',
+    'DONG FENG', 'DONGFENG', 'FAW', 'SHACMAN', 'ISUZU',
+    'KOMPAS', 'PALFINGER', 'URAL', 'SOLLERS', 'Valday',
+  ];
+  const text = `${model.name || ''} ${model.base_chassis || ''}`.toUpperCase();
+  const found = knownBrands.find((b) => text.includes(b.toUpperCase()));
+  return found || model.base_chassis?.split(' ')[0] || '—';
+};
+
+const formatPrice = (model) => {
+  if (typeof model.price === 'number') {
+    return `${model.price.toLocaleString('ru-RU')} ${model.currency || ''}`.trim();
+  }
+  return model.price || 'Price upon request';
+};
+
+const hiddenInputStyle = {
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  width: '1px',
+  height: '1px',
+  padding: 0,
+  margin: 0,
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+  whiteSpace: 'nowrap',
+  border: 0,
+  opacity: 0,
+  pointerEvents: 'none',
+  appearance: 'none',
+  WebkitAppearance: 'none',
+};
+
+const CatalogPage = () => {
+  const [selectMenu, setSelectMenu] = useState('tab1');
+  const [selectedFilters, setSelectedFilters] = useState({});
+  const [appliedFilters, setAppliedFilters] = useState({});
+  const [brandSearch, setBrandSearch] = useState('');
+  const [sortBy, setSortBy] = useState('brand');
+  const [isSortOpen, setIsSortOpen] = useState(false);
+  const [favorites, setFavorites] = useState([]);
+  const sortRef = useRef(null);
+  const resultsRef = useRef(null);
+  const { slug } = useParams();
+
+  const category = categoryList.find((item) => item.slug === slug);
+  const models = category?.trak || [];
+  const filters = category?.filters || [];
+
+  useEffect(() => {
+    setSelectedFilters({});
+    setAppliedFilters({});
+    setBrandSearch('');
+    setSortBy('brand');
+    setIsSortOpen(false);
+  }, [slug]);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (sortRef.current && !sortRef.current.contains(event.target)) {
+        setIsSortOpen(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsSortOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  // Faqat Show products bosilganda yangilanadigan appliedFilters bo'yicha filtrlanadi
+  const filteredModels = useMemo(() => {
+    return models.filter((model) => {
+      return Object.entries(appliedFilters).every(([filterKey, selectedValues]) => {
+        if (!selectedValues || selectedValues.length === 0) return true;
+
+        if (filterKey === 'Brand') {
+          const searchableText = `${model.name || ''} ${model.base_chassis || ''} ${model.title || ''}`
+            .toLowerCase()
+            .replace(/\s+/g, '');
+          return selectedValues.some((brand) =>
+            searchableText.includes(String(brand).toLowerCase().replace(/\s+/g, ''))
+          );
+        }
+
+        if (filterKey === 'Gross weight, tons') {
+          const weightKg = Number(model.groos_weight);
+          if (isNaN(weightKg)) return false;
+
+          return selectedValues.some((opt) => {
+            if (opt === 'up to 5.5') return weightKg <= 5500;
+            if (opt === 'up to 12') return weightKg <= 12000;
+            if (opt === 'up to 20') return weightKg <= 20000;
+            if (opt === 'over 20') return weightKg > 20000;
+            return false;
+          });
+        }
+
+        if (filterKey === 'Platform length, m') {
+          const lengthMm = Number(model.platform_length);
+          if (isNaN(lengthMm)) return false;
+
+          return selectedValues.some((opt) => {
+            const optStr = String(opt);
+            if (optStr.includes('...')) {
+              const [min, max] = optStr.split('...').map(Number);
+              const lengthM = lengthMm / 1000;
+              return lengthM >= min && lengthM <= max;
+            }
+            const optNum = Number(opt);
+            const targetMm = optNum < 100 ? optNum * 1000 : optNum;
+            return lengthMm === targetMm;
+          });
+        }
+
+        const fullText = JSON.stringify(model).toLowerCase();
+        return selectedValues.some((val) =>
+          fullText.includes(String(val).toLowerCase())
+        );
+      });
+    });
+  }, [models, appliedFilters]);
+
+  const sortedModels = useMemo(() => {
+    const list = [...filteredModels];
+
+    if (sortBy === 'popularity') {
+      list.sort((a, b) => (Number(b.popularity) || 0) - (Number(a.popularity) || 0));
+    } else if (sortBy === 'newest') {
+      list.sort((a, b) => {
+        const aDate = a.created_at || a.date ? new Date(a.created_at || a.date).getTime() : NaN;
+        const bDate = b.created_at || b.date ? new Date(b.created_at || b.date).getTime() : NaN;
+        if (!isNaN(aDate) && !isNaN(bDate)) {
+          return bDate - aDate;
+        }
+        return (Number(b.id) || 0) - (Number(a.id) || 0);
+      });
+    } else if (sortBy === 'in_stock') {
+      list.sort((a, b) => (b.in_stock ? 1 : 0) - (a.in_stock ? 1 : 0));
+    } else if (sortBy === 'price_asc') {
+      list.sort((a, b) => {
+        const aNum = typeof a.price === 'number' ? a.price : Infinity;
+        const bNum = typeof b.price === 'number' ? b.price : Infinity;
+        return aNum - bNum;
+      });
+    } else if (sortBy === 'brand') {
+      list.sort((a, b) => getBrandName(a).localeCompare(getBrandName(b)));
+    }
+
+    return list;
+  }, [filteredModels, sortBy]);
+
+  if (!category) {
+    return (
+      <section className="container py-10">
+        <p className="text-gray-500">Category not found.</p>
+      </section>
+    );
+  }
+
+  const handleFilterChange = (filterKey, option) => {
+    setSelectedFilters((prev) => {
+      const currentValues = prev[filterKey] || [];
+      const exists = currentValues.includes(option);
+      const updatedValues = exists
+        ? currentValues.filter((val) => val !== option)
+        : [...currentValues, option];
+
+      if (updatedValues.length === 0) {
+        const { [filterKey]: _, ...rest } = prev;
+        return rest;
+      }
+
+      return { ...prev, [filterKey]: updatedValues };
+    });
+  };
+
+  const handleResetFilters = () => {
+    setSelectedFilters({});
+    setAppliedFilters({});
+    setBrandSearch('');
+  };
+
+  const toggleFavorite = (favKey) => {
+    setFavorites((prev) =>
+      prev.includes(favKey)
+        ? prev.filter((item) => item !== favKey)
+        : [...prev, favKey]
+    );
+  };
+
+  const handleShowProducts = () => {
+    setAppliedFilters({ ...selectedFilters });
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const currentSortLabel =
+    sortItems.find((item) => item.key === sortBy)?.label || 'By brand';
+  const hasActiveFilters =
+    Object.keys(selectedFilters).length > 0 ||
+    Object.keys(appliedFilters).length > 0;
+
+  return (
+    <section className="container py-6">
+      {/* Yuqori qism: Sarlavha va Sort */}
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-6">
+          <h1 className="fira text-4xl font-medium mt-2">{category.title}</h1>
+          <p className="text-gray-400 mt-1">
+            {sortedModels.length} {sortedModels.length === 1 ? 'model' : 'models'}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-8 lg:gap-16">
+          <div ref={sortRef} className="relative flex gap-2 items-center">
+            <p className="text-gray-400">Sort by:</p>
+            <button
+              type="button"
+              onClick={() => setIsSortOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={isSortOpen}
+              className="text-black hover:text-gray-600 font-semibold cursor-pointer bg-transparent border-0 p-0 transition"
+            >
+              {currentSortLabel}
+            </button>
+
+            {isSortOpen && (
+              <ul
+                role="menu"
+                aria-label="Sort options"
+                className="absolute right-0 top-full mt-2 z-50 w-[200px] bg-white border border-[#bdbdbd] rounded-[8px] overflow-hidden shadow-[0_6px_20px_rgba(0,0,0,0.08)] divide-y divide-[#e5e7eb] m-0 p-0 list-none"
+              >
+                {sortItems.map((item) => {
+                  const isActive = sortBy === item.key;
+
+                  return (
+                    <li key={item.key} role="none">
+                      <button
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={isActive}
+                        onClick={() => {
+                          setSortBy(item.key);
+                          setIsSortOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2.5 text-[15px] font-semibold transition cursor-pointer bg-transparent border-0 ${
+                          isActive
+                            ? 'text-black bg-gray-100'
+                            : 'text-black hover:bg-gray-50'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 text-[#a1a1a1]">
+            <button
+              type="button"
+              onClick={() => setSelectMenu('tab2')}
+              className={`w-[32px] h-[32px] flex items-center justify-center rounded-full transition cursor-pointer ${
+                selectMenu === 'tab2'
+                  ? 'bg-[#fec80b] text-black'
+                  : 'bg-transparent text-[#a1a1a1] hover:text-black'
+              }`}
+              aria-label="List view"
+            >
+              <List size={20} strokeWidth={2} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSelectMenu('tab1')}
+              className={`w-[32px] h-[32px] flex items-center justify-center rounded-full transition cursor-pointer ${
+                selectMenu === 'tab1'
+                  ? 'bg-[#fec80b] text-black'
+                  : 'bg-transparent text-[#a1a1a1] hover:text-black'
+              }`}
+              aria-label="Grid view"
+            >
+              <LayoutGrid size={19} fill="currentColor" stroke="currentColor" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Asosiy kontent: Chap sidebar + O'ng tomonda mahsulotlar */}
+      <div className="flex flex-col lg:flex-row gap-8 items-start">
+        {/* CHAP SIDEBAR */}
+        <aside className="w-full lg:w-[290px] shrink-0 bg-white rounded-[4px] px-6 py-7 shadow-[0_4px_24px_rgba(0,0,0,0.06)] text-left">
+          {filters.map((filter, idx) => {
+            if (!filter.options || filter.options.length === 0) return null;
+
+            const isBrandFilter = !filter.label;
+            const filterKey = filter.label || 'Brand';
+
+            const visibleOptions = isBrandFilter
+              ? filter.options.filter((opt) =>
+                  String(opt).toLowerCase().includes(brandSearch.toLowerCase())
+                )
+              : filter.options;
+
+            return (
+              <div
+                key={idx}
+                className="mb-8 last:mb-6 w-full text-left"
+                style={{ marginLeft: 0, paddingLeft: 0 }}
+              >
+                <h3 className="fira font-bold text-[17px] text-black mb-4 text-left leading-tight">
+                  {filterKey}
+                </h3>
+
+                {isBrandFilter && (
+                  <div className="relative mb-5 w-full">
+                    <input
+                      type="text"
+                      value={brandSearch}
+                      onChange={(e) => setBrandSearch(e.target.value)}
+                      placeholder="Find"
+                      className="w-full box-border border border-[#bdbdbd] rounded-[4px] px-3.5 py-2.5 pr-10 text-[15px] text-black placeholder:text-[#999999] outline-none focus:border-black transition"
+                    />
+                    <Search
+                      size={20}
+                      strokeWidth={1.6}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-black pointer-events-none"
+                    />
+                  </div>
+                )}
+
+                <div
+                  className="flex flex-col items-start gap-3 w-full"
+                  style={{ margin: 0, padding: 0 }}
+                >
+                  {visibleOptions.map((option) => {
+                    const isChecked = (selectedFilters[filterKey] || []).includes(option);
+
+                    return (
+                      <label
+                        key={option}
+                        style={{
+                          position: 'relative',
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          justifyContent: 'flex-start',
+                          gap: '12px',
+                          width: '100%',
+                          margin: 0,
+                          padding: 0,
+                          textAlign: 'left',
+                        }}
+                        className="cursor-pointer select-none text-[15px] leading-[22px] text-black hover:text-gray-700"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => handleFilterChange(filterKey, option)}
+                          style={hiddenInputStyle}
+                          className="peer"
+                        />
+                        <span
+                          style={{ margin: 0, padding: 0 }}
+                          className={`w-[22px] h-[22px] shrink-0 box-border rounded-[3px] border flex items-center justify-center transition peer-focus-visible:ring-2 peer-focus-visible:ring-[#fec80b] peer-focus-visible:ring-offset-1 ${
+                            isChecked
+                              ? 'bg-[#fec80b] border-[#fec80b]'
+                              : 'bg-white border-[#bdbdbd]'
+                          }`}
+                        >
+                          {isChecked && (
+                            <Check size={14} strokeWidth={2.8} className="text-black" />
+                          )}
+                        </span>
+                        <span
+                          style={{ margin: 0, padding: 0 }}
+                          className="flex-1 min-w-0 text-left break-words"
+                        >
+                          {option}
+                        </span>
+                      </label>
+                    );
+                  })}
+
+                  {visibleOptions.length === 0 && (
+                    <p className="text-xs text-gray-400">No matches found</p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+
+          <div className="pt-1 flex flex-col gap-2 w-full">
+            <button
+              type="button"
+              onClick={handleShowProducts}
+              className="w-full bg-[#fec80b] hover:bg-[#f0bc00] transition text-black fira font-normal text-[16px] py-3 rounded-[4px] cursor-pointer"
+            >
+              Show products
+            </button>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="w-full text-xs text-gray-500 hover:text-black py-1.5 transition cursor-pointer"
+              >
+                Reset filters
+              </button>
+            )}
+          </div>
+        </aside>
+
+        {/* MAHSULOTLAR RO'YXATI */}
+        <div ref={resultsRef} className="flex-1 w-full min-w-0">
+          {sortedModels.length === 0 ? (
+            <div className="py-12 text-center bg-white border border-dashed border-gray-200 rounded-md">
+              <p className="text-gray-500 mb-3">
+                No models match the selected filters.
+              </p>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="text-sm bg-[#fec80b] px-4 py-2 rounded-sm font-medium cursor-pointer"
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+          ) : selectMenu === 'tab2' ? (
+            /* LIST VIEW */
+            <div className="flex flex-col gap-5">
+              {sortedModels.map((model) => {
+                const favKey = `${category.slug}-${model.id}`;
+                const isFav = favorites.includes(favKey);
+
+                return (
+                  <div
+                    key={favKey}
+                    className="bg-white border border-gray-100 rounded-md p-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex flex-col md:flex-row items-stretch gap-6"
+                  >
+                    <div className="relative w-full md:w-[270px] h-[200px] shrink-0 overflow-hidden rounded-md bg-gray-100">
+                      {model.img && (
+                        <img
+                          src={model.img}
+                          alt={model.title || model.name}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => toggleFavorite(favKey)}
+                        aria-label="Add to favorites"
+                        className="absolute top-3 right-3 text-gray-800 hover:text-red-500 transition cursor-pointer"
+                      >
+                        <Heart
+                          size={20}
+                          strokeWidth={1.8}
+                          className={isFav ? 'fill-red-500 text-red-500' : ''}
+                        />
+                      </button>
+                    </div>
+
+                    <div className="flex-1 min-w-0 flex flex-col justify-center py-1">
+                      <h2 className="fira text-[20px] font-medium text-gray-900 leading-snug mb-5">
+                        {model.name}
+                      </h2>
+
+                      <div className="flex flex-col gap-2.5 text-[13px]">
+                        <div className="flex items-baseline justify-between">
+                          <span className="text-gray-400 shrink-0">Brand</span>
+                          <span className="flex-1 border-b border-dotted border-gray-300 mx-2" />
+                          <span className="text-gray-600 font-medium shrink-0">
+                            {getBrandName(model)}
+                          </span>
+                        </div>
+
+                        {model.vehicle_length && (
+                          <div className="flex items-baseline justify-between">
+                            <span className="text-gray-400 shrink-0">
+                              Dimensions of the vehicle
+                            </span>
+                            <span className="flex-1 border-b border-dotted border-gray-300 mx-2" />
+                            <span className="text-gray-600 shrink-0">
+                              {model.vehicle_length} x {model.vehicle_width} x {model.vehicle_height} mm
+                            </span>
+                          </div>
+                        )}
+
+                        {model.payload_capacity && (
+                          <div className="flex items-baseline justify-between">
+                            <span className="text-gray-400 shrink-0">
+                              Load capacity, kg
+                            </span>
+                            <span className="flex-1 border-b border-dotted border-gray-300 mx-2" />
+                            <span className="text-gray-600 shrink-0">
+                              {model.payload_capacity}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="w-full md:w-[210px] shrink-0 flex flex-col items-center justify-center gap-3 md:pl-4">
+                      <h3 className="fira text-[20px] font-semibold text-gray-900 text-center">
+                        {formatPrice(model)}
+                      </h3>
+
+                      <button
+                        type="button"
+                        className="w-full bg-[#fec80b] hover:bg-[#f0bc00] transition text-black fira font-medium text-[14px] py-2.5 rounded-[4px] cursor-pointer"
+                      >
+                        Read more
+                      </button>
+
+                      <a
+                        href="#"
+                        className="text-[14px] text-gray-800 hover:text-black hover:underline transition"
+                      >
+                        Get a quote
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            /* GRID VIEW (DEFAULT) */
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              {sortedModels.map((model) => {
+                const favKey = `${category.slug}-${model.id}`;
+                const isFav = favorites.includes(favKey);
+
+                return (
+                  <div
+                    key={favKey}
+                    className="w-full h-full flex flex-col bg-white border border-[#ececec] rounded-[6px] overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] hover:border-gray-200 transition-all duration-200"
+                  >
+                    <div className="relative w-full h-[230px] overflow-hidden bg-gray-100 shrink-0">
+                      {model.img && (
+                        <img
+                          src={model.img}
+                          alt={model.title || model.name}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => toggleFavorite(favKey)}
+                        aria-label="Add to favorites"
+                        className="absolute top-3 right-3 text-gray-800 hover:text-red-500 transition cursor-pointer"
+                      >
+                        <Heart
+                          size={20}
+                          strokeWidth={1.8}
+                          className={isFav ? 'fill-red-500 text-red-500' : ''}
+                        />
+                      </button>
+                    </div>
+
+                    <div className="px-4 pt-4 pb-4 flex flex-col flex-1">
+                      <p
+                        title={model.name}
+                        className="fira text-[15px] leading-[1.35] text-gray-900 line-clamp-2 min-h-[41px] mb-2"
+                      >
+                        {model.name}
+                      </p>
+
+                      <h3 className="text-[19px] fira font-semibold text-black leading-tight mb-4">
+                        {formatPrice(model)}
+                      </h3>
+
+                      <div className="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            className="h-[38px] px-4 fira text-[13px] font-medium text-black bg-[#fec80b] hover:bg-[#f0bc00] active:scale-[0.98] transition rounded-[4px] whitespace-nowrap cursor-pointer"
+                          >
+                            Read more
+                          </button>
+                          
+                            <ShoppingCart size={22} strokeWidth={1.7} />
+                          
+                        </div>
+
+                        <a
+                          href="#"
+                          className="flex items-center gap-1 text-[13px] font-medium text-gray-500 hover:text-black whitespace-nowrap transition shrink-0"
+                        >
+                          <span>Get a quote</span>
+                          <Download size={13} strokeWidth={1.8} />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default CatalogPage;

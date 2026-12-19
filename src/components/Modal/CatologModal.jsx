@@ -24,7 +24,7 @@ const CatologModal = ({ catalogModal, aboutModal, mediaModal }) => {
 
                     </h3>
                     <ul className={'flex flex-col gap-4 [&>a]:hover:text-[#fec80b] [&>a]:duration-200 fira text-base font-normal leading-[130%]'}>
-                        <Link>{t("curtain_cars")}</Link>
+                        <Link >{t("curtain_cars")}</Link>
                         <Link>{t("truck_mounted_cranes")}</Link>
                         <Link>{t("fuel_tankers")}</Link>
                         <Link>{t("truck_mounted_hydraulic_lifts")}</Link>
@@ -61,7 +61,7 @@ const CatologModal = ({ catalogModal, aboutModal, mediaModal }) => {
                     <div className='flex flex-col gap-4'>
                         <h3 className='fira font-extrabold text-2xl '>Media</h3>
                         <ul className='flex flex-col gap-4 [&>a]:hover:text-[#fec80b] [&>a]:duration-200 fira text-base font-normal leading-[130%]'>
-                            <Link>{t("photo_gallery")}</Link>
+                            <Link >{t("photo_gallery")}</Link>
                             <Link>{t("video")}</Link>
                             <Link>{t("advertising_materials")}</Link>
                             <Link>{t("information_materials")}</Link>

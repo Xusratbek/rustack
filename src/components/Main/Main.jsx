@@ -56,9 +56,7 @@ const Main = () => {
               <p className='mb-[32px] max-w-[458px] text-base text-[#ffffff] leading-[1.5] font-normal fira'>{t("slide1Text")} <br />
                 {t("slide1TextEnd")} </p>
               <button className=' text-base w-[144px] h-[43px] fira text-[#000000] rounded-sm   bg-[#fec80b]'>{t("slide1Button")}</button>
-
             </div>
-
           </div>
         </SwiperSlide>
         <SwiperSlide>
@@ -76,13 +74,11 @@ const Main = () => {
 
         <SwiperSlide>
           <div className="bg-cover bg-center bg-no-repeat h-full" style={{ backgroundImage: `url(${swiper4})` }}>
-            <div className=' py-36 h-full w-[50%] px-8 bg-[linear-gradient(90deg,rgba(0,0,0,0.9)_0%,rgba(0,0,0,0.7)_54.17%,rgba(0,0,0,0.45)_80.73%,rgba(0,0,0,0)_100%)] '>
-              <h2 className='max-w-[441px] mb-[16px] text-3xl text-[#ffffff] leading-[1.1] fira font-bold'>{t("slide4Title")}</h2>
+            <div className='py-36 h-full w-[50%] px-8 bg-[linear-gradient(90deg,rgba(0,0,0,0.9)_0%,rgba(0,0,0,0.7)_54.17%,rgba(0,0,0,0.45)_80.73%,rgba(0,0,0,0)_100%)] '>
+              <h2 className='max-w-[441px] mb-[16px] max-sm:max-w-[600px] max-sm:text-xl text-3xl text-[#ffffff] leading-[1.1] fira font-bold'>{t("slide4Title")}</h2>
               <p className='mb-[32px] max-w-[458px] text-base text-[#ffffff] leading-[1.5] font-normal fira'>{t("slide4Text")} </p>
-              <button className=' text-base w-[144px] h-[43px] fira text-[#000000] rounded-sm   bg-[#fec80b]'>{t("slide1Button")}</button>
-
+              <button className='text-base w-[144px] h-[43px] fira text-[#000000] rounded-sm  bg-[#fec80b]'>{t("slide1Button")}</button>
             </div>
-
           </div>
         </SwiperSlide>
 

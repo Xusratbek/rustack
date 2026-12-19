@@ -6,14 +6,9 @@ const BreadCrumps = () => {
     const location = useLocation()
     const pathnames = location.pathname.split("/").filter(Boolean)
 
-    
-   
-
-   
-
   return (
-     <nav className='container' aria-label="Breadcrumb">
-      <ol style={{ display: "flex", listStyle: "none", gap: "8px", padding: 0 }}>
+     <nav className='container max-sm:px-4 px-4 xl:px-0' aria-label="Breadcrumb">
+      <ol  style={{ display: "flex", listStyle: "none", gap: "8px", padding: 0 }}>
         <li>
           <Link to="/">Home</Link>
         </li>
@@ -31,7 +26,7 @@ const BreadCrumps = () => {
                 <Link to={to}>{label}</Link>
               )}
             </li>
-          );
+          )
         })}
       </ol>
     </nav>
