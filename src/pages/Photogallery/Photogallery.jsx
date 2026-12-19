@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import gallerydata from "../../data/photogallerydata.json";
 import useFancybox from '../../components/Fansybox/Fancybox';
@@ -19,9 +20,12 @@ const Photogallery = () => {
                 <h1 className='text-2xl sm:text-[32px] fira font-medium leading-[118%]'>
                     {t("galleryTitle")}
                 </h1>
-                <button className='w-full sm:w-[180px] shrink-0 h-[44px] hover:bg-[#ffd43a] rounded-[4px] border-2 border-[#fec80b]  '>
+                <Link
+                    to="/video"
+                    className='w-full sm:w-[180px] shrink-0 h-[44px] flex items-center justify-center hover:bg-[#ffd43a] rounded-[4px] border-2 border-[#fec80b]'
+                >
                     {t("watchVideo")}
-                </button>
+                </Link>
             </div>
 
             <div className='flex flex-wrap justify-start gap-2 sm:gap-4 md:gap-6 mb-6 sm:mb-8'>
