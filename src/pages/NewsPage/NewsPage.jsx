@@ -14,30 +14,33 @@ const ITEMS_PER_BATCH = 8;
 const NewsPage = () => {
   const { t } = useTranslation();
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [startPage, setStartPage] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
-  const [extraCount, setExtraCount] = useState(0);
   const gridRef = useRef(null);
 
   const featuredNews = newsData.slice(0, 6);
   const activeFeatured = featuredNews[activeSlideIndex] || featuredNews[0];
 
   const totalPages = Math.ceil(newsData.length / ITEMS_PER_BATCH);
-  const startIndex = (currentPage - 1) * ITEMS_PER_BATCH;
-  const endIndex = Math.min(
-    startIndex + ITEMS_PER_BATCH + extraCount,
-    newsData.length
-  );
+  const startIndex = (startPage - 1) * ITEMS_PER_BATCH;
+  const endIndex = Math.min(currentPage * ITEMS_PER_BATCH, newsData.length);
   const visibleNews = newsData.slice(startIndex, endIndex);
   const hasMore = endIndex < newsData.length;
 
   const handleShowMore = () => {
-    setExtraCount((prev) => prev + ITEMS_PER_BATCH);
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
   };
 
   const handlePageChange = (page) => {
-    if (page < 1 || page > totalPages || page === currentPage) return;
+    if (
+      page < 1 ||
+      page > totalPages ||
+      (page === currentPage && startPage === currentPage)
+    ) {
+      return;
+    }
+    setStartPage(page);
     setCurrentPage(page);
-    setExtraCount(0);
     gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
