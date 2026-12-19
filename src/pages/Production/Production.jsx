@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import productionData from '../../data/production.json'
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
@@ -7,18 +8,20 @@ import 'swiper/css/pagination';
 import '../../index.css'
 
 const Production = () => {
+  const { t } = useTranslation();
+
   return (
-    <section className='container'>
-      <h1 className='text-[32px] leading-[1.18] fira font-medium mb-[32px]'>Производство</h1>
+    <section className='container px-4 xl:px-0 pb-12'>
+      <h1 className='text-2xl sm:text-[32px] leading-[1.18] fira font-medium mb-6 sm:mb-[32px]'>{t("production")}</h1>
       {
         productionData.map((item) => (
           <div>
-            <img className='mb-[52px]' src={item.image} alt="" />
-            <p className='max-w-[984px] mb-[56px] text-[18px] leading-[1.5] fira '>{item.text}</p>
-            <img className='mb-[52px]' src={item.image2} alt="" />
-            <p className='text-[18px] leading-[1.5] fira mb-[56px] max-w-[984px] '>{item.text2}</p>
-            <h3 className='text-[24px] leading-[1.2] font-medium mb-[18px] fira'>{item.title}</h3>
-            <p className='text-[18px] leading-[1.5] mb-[56px] max-w-[994px]'>{item.text3}</p>
+            <img className='w-full h-auto mb-8 md:mb-[52px]' src={item.image} alt="" />
+            <p className='max-w-[984px] mb-8 md:mb-[56px] text-base md:text-[18px] leading-[1.5] fira '>{item.text}</p>
+            <img className='w-full h-auto mb-8 md:mb-[52px]' src={item.image2} alt="" />
+            <p className='text-base md:text-[18px] leading-[1.5] fira mb-8 md:mb-[56px] max-w-[984px] '>{item.text2}</p>
+            <h3 className='text-xl md:text-[24px] leading-[1.2] font-medium mb-[18px] fira'>{item.title}</h3>
+            <p className='text-base md:text-[18px] leading-[1.5] mb-8 md:mb-[56px] max-w-[994px]'>{item.text3}</p>
             <Swiper
               
               slidesPerView={3.9}
@@ -59,12 +62,12 @@ const Production = () => {
                 <img src={item.image6} alt="" />
               </SwiperSlide>
             </Swiper>
-            <h3 className='text-[24px] leading-[1.2] fira mb-[24px] font-medium '>{item.title2}</h3>
-            <p className='max-w-[944px] text-[18px] leading-[1.5] mb-[56px]'>{item.text4}</p>
-            <img className='mb-[54px]' src={item.image7} alt="" />
-            <h3 className='text-[24px] leading-[1.2] font-medium mb-[18px] fira'>{item.title3}</h3>
-            <p className='max-w-[984px] fira text-[18px] leading-[1.5] mb-[56px] '>{item.text5}</p>
-            <p className='max-w-[984px] text-[18px] leading-[1.5] '>{item.text6}</p>
+            <h3 className='text-xl md:text-[24px] leading-[1.2] fira mb-4 md:mb-[24px] font-medium '>{item.title2}</h3>
+            <p className='max-w-[944px] text-base md:text-[18px] leading-[1.5] mb-8 md:mb-[56px]'>{item.text4}</p>
+            <img className='w-full h-auto mb-8 md:mb-[54px]' src={item.image7} alt="" />
+            <h3 className='text-xl md:text-[24px] leading-[1.2] font-medium mb-[18px] fira'>{item.title3}</h3>
+            <p className='max-w-[984px] fira text-base md:text-[18px] leading-[1.5] mb-8 md:mb-[56px] '>{item.text5}</p>
+            <p className='max-w-[984px] text-base md:text-[18px] leading-[1.5] '>{item.text6}</p>
 
           </div>
 

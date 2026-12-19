@@ -1,42 +1,44 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import contactdata from '../../data/contact.json'
 
 const Contacts = () => {
+  const { t } = useTranslation();
 
   return (
-    <section className='container pb-10'>
+    <section className='container px-4 xl:px-0 pb-10'>
       <div>
-        <h1 className='text-[32px] fira leading-[1.18] font-medium mb-[32px]'>Контакты производителя автоспецтехники РусТрак</h1>
-        <div className='w-full flex '>
-          <div className='w-[30%] flex flex-col justify-between bg-[#FEC80B] p-[32px]'>
+        <h1 className='text-2xl sm:text-[32px] fira leading-[1.18] font-medium mb-5 sm:mb-[32px]'>{t("contactsTitle")}</h1>
+        <div className='w-full flex flex-col lg:flex-row'>
+          <div className='w-full lg:w-[30%] flex flex-col justify-between gap-6 bg-[#FEC80B] p-6 sm:p-[32px]'>
             <div>
-              <p className='text-[18px] fira  leading-[1.5]'>
-                603035 г. Нижний Новгород, <br />
-                ул. Торфяная, д. 35</p>
+              <p className='text-[18px] fira leading-[1.5]'>
+                {t("contactsAddress")}
+              </p>
             </div>
             <div className='text-[18px] leading-[1.5] fira '>
               <div>
-                <b>Нижний Новгород: </b>
+                <b>{t("nizhnyNovgorod")}: </b>
                 <a href="tel:88312250055" >8 (831) 235-25-17</a>
               </div>
               <div>
-                <b>Для регионов:  </b>
+                <b>{t("forRegions")}:  </b>
                 <a href="tel:88005110525" > 8 (800)-511-05-25</a>
               </div>
               <div>
-                <b>Электронная почта: </b>
+                <b>{t("emailLabel")} </b>
                 <a href="mailto:info+8425@rtrf.ru" > info+8425@rtrf.ru</a>
 
               </div>
             </div>
             <div>
-              <b>Запись на техническое обслуживание: </b>
+              <b>{t("serviceAppointment")} </b>
               <a href="tel:88312250055" >8 (831) 225-00-55</a>
             </div>
 
           </div>
           <iframe
-            className='w-[70%]'
+            className='w-full lg:w-[70%]'
             src="https://maps.google.com/maps?q=Urganch,Uzbekistan&z=13&output=embed"
             width="100%"
             height="320"
@@ -44,12 +46,12 @@ const Contacts = () => {
           />
         </div>
       </div>
-      <div className='w-full mt-[130px]'>
-        <h2 className='fira text-[32px] mb-[32px] leading-[1.18] font-medium '>Сотрудники</h2>
-        <div className='grid grid-cols-4 gap-4'>
+      <div className='w-full mt-14 md:mt-[130px]'>
+        <h2 className='fira text-2xl sm:text-[32px] mb-5 sm:mb-[32px] leading-[1.18] font-medium '>{t("employees")}</h2>
+        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'>
           {
             contactdata.map((item) => (
-              <div className='shadow-[0_0_24px_rgba(150,150,150,0.12)] p-4  w-[312px] h-[369px] flex flex-col  justify-between bg-[#ffffff] border border-solid rounded-[8px] border-[#ebebeb]'>
+              <div className='shadow-[0_0_24px_rgba(150,150,150,0.12)] p-4 w-full min-h-[340px] h-full flex flex-col justify-between gap-4 bg-[#ffffff] border border-solid rounded-[8px] border-[#ebebeb]'>
                 <div className='flex flex-col items-center '>
                   <img className='w-[139px] h-[139px]' src={item.img} alt="" />
                   <h4 className='text-[24px] text-center  leading-[1.2] font-medium fira '>{item.full_name}</h4>

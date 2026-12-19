@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { UserCog, FileCog, Clock, ShieldCheck, Wrench } from "lucide-react";
 import { motion } from "motion/react";
+import { useTranslation } from "react-i18next";
 import benefits from "../../assets/images/benefits.webp"
 
 
@@ -60,6 +61,7 @@ const MENU_DATA = [
 ];
 
 export default function ProductDetail() {
+  const { t } = useTranslation();
   const containerRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -154,7 +156,7 @@ export default function ProductDetail() {
         style={{ height: `${MENU_DATA.length * 100 + 20}vh` }}
       >
         <div className="sticky top-24 h-[calc(100vh-6rem)] flex items-center justify-center overflow-hidden w-full">
-          <div className="ml-0 mr-auto max-w-6xl w-full px-4 flex items-center justify-start gap-70">
+          <div className="ml-0 mr-auto max-w-6xl w-full px-4 flex items-center justify-start gap-16 xl:gap-70">
             <div className="relative aspect-square w-7/12 flex items-center justify-start min-h-125">
               <div className="absolute inset-[5%] z-10 pointer-events-none rounded-full" />
 
@@ -194,7 +196,7 @@ export default function ProductDetail() {
                           isActive ? "bg-[#ffd000]" : "bg-white"
                         }`}
                       />
-                      <span className="text-[15px]">{item.title}</span>
+                      <span className="text-[15px]">{t(`benefit_${item.id}_title`, { defaultValue: item.title })}</span>
                     </motion.button>
                   );
                 })}
@@ -223,7 +225,7 @@ export default function ProductDetail() {
                     >
                       <div className="mb-8 text-neutral-900">{item.icon}</div>
                       <p className="text-[17px] leading-relaxed text-neutral-900 font-medium max-w-100">
-                        {item.text}
+                        {t(`benefit_${item.id}_text`, { defaultValue: item.text })}
                       </p>
                     </div>
                   );
@@ -260,10 +262,10 @@ export default function ProductDetail() {
               >
                 <div className="flex items-center gap-3 mb-2">
                   <span className="text-neutral-800">{item.icon}</span>
-                  <h4 className="font-bold text-neutral-800">{item.title}</h4>
+                  <h4 className="font-bold text-neutral-800">{t(`benefit_${item.id}_title`, { defaultValue: item.title })}</h4>
                 </div>
                 <p className="text-sm text-neutral-600 leading-relaxed">
-                  {item.text}
+                  {t(`benefit_${item.id}_text`, { defaultValue: item.text })}
                 </p>
               </motion.div>
             );

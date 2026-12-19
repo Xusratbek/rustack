@@ -1392,7 +1392,7 @@ const categories = [
                     id: 2,
                     img: "/tow-truck2.webp",
                     name: "A tow truck on a KAMAZ-4308 chassis with a PALFINGER RK 13500T crane",
-                    slug: "tow-truck1-kamaz-4308-palfinger-rk-13500t",
+                    slug: "tow-truck2-kamaz-4308-palfinger-rk-13500t",
                     price:"Price upon request",
                     base_chassis: "MAZ 631228-524-010",
                     base_chasses: "Base chassis",

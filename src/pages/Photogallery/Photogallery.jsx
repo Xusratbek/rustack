@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import gallerydata from "../../data/photogallerydata.json";
 import useFancybox from '../../components/Fansybox/Fancybox';
 
 
 const Photogallery = () => {
+    const { t } = useTranslation();
     const filterCategory = ["avtomobil", "production", "aboutCompany", "exhibitions"];
 
     const [activeCategory, setActiveCategory] = useState("avtomobil");
@@ -12,17 +14,17 @@ const Photogallery = () => {
     const [fancyboxRef] = useFancybox({});
 
     return (
-        <section ref={fancyboxRef} className='container mx-auto py-6'>
-            <div className='flex justify-between items-center mb-6'>
-                <h1 className='text-[32px] fira font-medium leading-[118%]'>
-                    Фотогалерея производителя автоспецтехники РусТрак
+        <section ref={fancyboxRef} className='container mx-auto px-4 xl:px-0 py-6 pb-10'>
+            <div className='flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6'>
+                <h1 className='text-2xl sm:text-[32px] fira font-medium leading-[118%]'>
+                    {t("galleryTitle")}
                 </h1>
-                <button className='w-[180px] h-[44px] hover:bg-[#ffd43a] rounded-[4px] border-2 border-[#fec80b]  '>
-                    Смотреть видео
+                <button className='w-full sm:w-[180px] shrink-0 h-[44px] hover:bg-[#ffd43a] rounded-[4px] border-2 border-[#fec80b]  '>
+                    {t("watchVideo")}
                 </button>
             </div>
 
-            <div className='flex justify-start gap-6 mb-8'>
+            <div className='flex flex-wrap justify-start gap-2 sm:gap-4 md:gap-6 mb-6 sm:mb-8'>
                 {filterCategory.map((category) => (
                     <button
                         key={category}
@@ -33,13 +35,13 @@ const Photogallery = () => {
                         }`}
                         onClick={() => setActiveCategory(category)}
                     >
-                        {category}
+                        {t(`gal_${category}`, { defaultValue: category })}
                     </button>
                 ))}
             </div>
 
             {/* Grid konteyneri */}
-            <div className='grid grid-cols-4 gap-4 auto-rows-[200px]'>
+            <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 auto-rows-[180px] sm:auto-rows-[200px]'>
                 {filteredData.length > 0 ? (
                     filteredData.map((item, index) => {
                         
@@ -49,7 +51,7 @@ const Photogallery = () => {
                             <div 
                                 key={item.id || index} 
                                 className={`shadow-sm overflow-hidden relative ${
-                                    isBig ? "col-span-2 row-span-2" : "col-span-1 row-span-1"
+                                    isBig ? "sm:col-span-2 sm:row-span-2" : "col-span-1 row-span-1"
                                 }`}
                             >
                                 <img
@@ -67,8 +69,8 @@ const Photogallery = () => {
                         );
                     })
                 ) : (
-                    <p className='col-span-4 text-center text-gray-500 py-6'>
-                        rasm mavjud emas
+                    <p className='col-span-1 sm:col-span-2 lg:col-span-4 text-center text-gray-500 py-6'>
+                        {t("galleryNoImages")}
                     </p>
                 )}
             </div>

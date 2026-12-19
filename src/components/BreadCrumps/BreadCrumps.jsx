@@ -1,37 +1,101 @@
-import React from 'react'
-import { useLocation,Link } from 'react-router-dom'
+import React from 'react';
+import { useLocation, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import {
+  findCategoryBySlug,
+  findProductBySlugs,
+  formatCategoryTitle,
+} from '../../data/recommendedProducts.js';
+import { findNewsBySlug } from '../../data/newsData.js';
 
+const routeKeyMap = {
+  catalog: 'catalog',
+  about: 'about_company',
+  service: 'service',
+  remont: 'repair',
+  contact: 'contacts',
+  contacts: 'contacts',
+  partners: 'partners',
+  production: 'production',
+  suppliers: 'suppliers_partners',
+  reviews: 'reviews',
+  cert: 'certificates',
+  vacancies: 'vacancies',
+  leasing: 'credit_leasing',
+  photogallery: 'photo_gallery',
+  video: 'video',
+  promo: 'advertising_materials',
+  info: 'information_materials',
+  news: 'news',
+};
 
 const BreadCrumps = () => {
-    const location = useLocation()
-    const pathnames = location.pathname.split("/").filter(Boolean)
+  const { t } = useTranslation();
+  const location = useLocation();
+  const pathnames = location.pathname.split('/').filter(Boolean);
+
+  const getSegmentLabel = (index) => {
+    const segment = pathnames[index];
+
+    if (pathnames[0] === 'catalog' && index === 1) {
+      const category = findCategoryBySlug(segment);
+      if (category) {
+        return t(`cat_${category.slug}`, {
+          defaultValue: formatCategoryTitle(category),
+        });
+      }
+    }
+
+    if (pathnames[0] === 'catalog' && index === 2) {
+      const match = findProductBySlugs(pathnames[1], segment);
+      if (match?.product?.name) return match.product.name;
+    }
+
+    if (pathnames[0] === 'news' && index === 1) {
+      const article = findNewsBySlug(segment);
+      if (article?.title) return article.title;
+    }
+
+    const mappedKey = routeKeyMap[segment.toLowerCase()];
+    if (mappedKey) return t(mappedKey);
+
+    return segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
+  };
 
   return (
-     <nav className='container max-sm:px-4 px-4 xl:px-0' aria-label="Breadcrumb">
-      <ol  style={{ display: "flex", listStyle: "none", gap: "8px", padding: 0 }}>
+    <nav
+      className="container max-sm:px-4 px-4 xl:px-0 py-4 text-sm text-gray-400"
+      aria-label="Breadcrumb"
+    >
+      <ol className="flex flex-wrap items-center gap-2 list-none p-0 m-0">
         <li>
-          <Link to="/">Home</Link>
+          <Link to="/" className="hover:text-black transition">
+            {t('home')}
+          </Link>
         </li>
         {pathnames.map((segment, index) => {
-          const to = `/${pathnames.slice(0, index + 1).join("/")}`;
+          const to = `/${pathnames.slice(0, index + 1).join('/')}`;
           const isLast = index === pathnames.length - 1;
-          const label = segment.charAt(0).toUpperCase() + segment.slice(1);
+          const label = getSegmentLabel(index);
 
           return (
-            <li key={to} style={{ display: "flex", gap: "8px" }}>
+            <li key={to} className="flex items-center gap-2 min-w-0">
               <span aria-hidden="true">/</span>
               {isLast ? (
-                <span aria-current="page">{label}</span>
+                <span aria-current="page" className="text-gray-500 truncate max-w-[420px]">
+                  {label}
+                </span>
               ) : (
-                <Link to={to}>{label}</Link>
+                <Link to={to} className="hover:text-black transition">
+                  {label}
+                </Link>
               )}
             </li>
-          )
+          );
         })}
       </ol>
     </nav>
-   
-  )
-}
+  );
+};
 
-export default BreadCrumps
+export default BreadCrumps;

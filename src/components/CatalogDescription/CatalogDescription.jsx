@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import data from '../../data/categories.js';
+import QuoteModal from '../Modal/QuoteModal.jsx';
 import {
   List,
   LayoutGrid,
@@ -14,11 +16,11 @@ import {
 const categoryList = data?.[0] ? Object.values(data[0]) : [];
 
 const sortItems = [
-  { key: 'popularity', label: 'By popularity' },
-  { key: 'newest', label: 'Newest first' },
-  { key: 'in_stock', label: 'In stock' },
-  { key: 'price_asc', label: 'Price: Low to High' },
-  { key: 'brand', label: 'By brand' },
+  { key: 'popularity', labelKey: 'sortPopularity' },
+  { key: 'newest', labelKey: 'sortNewest' },
+  { key: 'in_stock', labelKey: 'sortInStock' },
+  { key: 'price_asc', labelKey: 'sortPriceAsc' },
+  { key: 'brand', labelKey: 'sortBrand' },
 ];
 
 const getBrandName = (model) => {
@@ -58,6 +60,7 @@ const hiddenInputStyle = {
 };
 
 const CatalogPage = () => {
+  const { t } = useTranslation();
   const [selectMenu, setSelectMenu] = useState('tab1');
   const [selectedFilters, setSelectedFilters] = useState({});
   const [appliedFilters, setAppliedFilters] = useState({});
@@ -65,6 +68,7 @@ const CatalogPage = () => {
   const [sortBy, setSortBy] = useState('brand');
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [favorites, setFavorites] = useState([]);
+  const [quoteProduct, setQuoteProduct] = useState(null);
   const sortRef = useRef(null);
   const resultsRef = useRef(null);
   const { slug } = useParams();
@@ -184,8 +188,8 @@ const CatalogPage = () => {
 
   if (!category) {
     return (
-      <section className="container py-10">
-        <p className="text-gray-500">Category not found.</p>
+      <section className="container px-4 xl:px-0 py-10">
+        <p className="text-gray-500">{t('categoryNotFound')}</p>
       </section>
     );
   }
@@ -226,26 +230,39 @@ const CatalogPage = () => {
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const currentSortLabel =
-    sortItems.find((item) => item.key === sortBy)?.label || 'By brand';
+  const currentSortKey =
+    sortItems.find((item) => item.key === sortBy)?.labelKey || 'sortBrand';
+  const currentSortLabel = t(currentSortKey);
+  const displayPrice = (model) => {
+    const raw = formatPrice(model);
+    return raw === 'Price upon request' ? t('priceUponRequest') : raw;
+  };
+  const translateFilterLabel = (key) => {
+    if (key === 'Brand') return t('brand');
+    if (key === 'Gross weight, tons') return t('grossWeightTons');
+    if (key === 'Platform length, m') return t('platformLengthM');
+    return key;
+  };
   const hasActiveFilters =
     Object.keys(selectedFilters).length > 0 ||
     Object.keys(appliedFilters).length > 0;
 
   return (
-    <section className="container py-6">
+    <section className="container px-4 xl:px-0 py-6">
       {/* Yuqori qism: Sarlavha va Sort */}
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-6">
-          <h1 className="fira text-4xl font-medium mt-2">{category.title}</h1>
+        <div className="flex flex-wrap items-center gap-3 sm:gap-6">
+          <h1 className="fira text-2xl sm:text-3xl md:text-4xl font-medium mt-2">
+            {t(`cat_${category.slug}`, { defaultValue: category.title })}
+          </h1>
           <p className="text-gray-400 mt-1">
-            {sortedModels.length} {sortedModels.length === 1 ? 'model' : 'models'}
+            {sortedModels.length} {sortedModels.length === 1 ? t('model') : t('models')}
           </p>
         </div>
 
-        <div className="flex items-center gap-8 lg:gap-16">
+        <div className="flex items-center gap-4 sm:gap-8 lg:gap-16">
           <div ref={sortRef} className="relative flex gap-2 items-center">
-            <p className="text-gray-400">Sort by:</p>
+            <p className="text-gray-400">{t('sortBy')}</p>
             <button
               type="button"
               onClick={() => setIsSortOpen((prev) => !prev)}
@@ -281,7 +298,7 @@ const CatalogPage = () => {
                             : 'text-black hover:bg-gray-50'
                         }`}
                       >
-                        {item.label}
+                        {t(item.labelKey)}
                       </button>
                     </li>
                   );
@@ -343,7 +360,7 @@ const CatalogPage = () => {
                 style={{ marginLeft: 0, paddingLeft: 0 }}
               >
                 <h3 className="fira font-bold text-[17px] text-black mb-4 text-left leading-tight">
-                  {filterKey}
+                  {translateFilterLabel(filterKey)}
                 </h3>
 
                 {isBrandFilter && (
@@ -352,7 +369,7 @@ const CatalogPage = () => {
                       type="text"
                       value={brandSearch}
                       onChange={(e) => setBrandSearch(e.target.value)}
-                      placeholder="Find"
+                      placeholder={t('find')}
                       className="w-full box-border border border-[#bdbdbd] rounded-[4px] px-3.5 py-2.5 pr-10 text-[15px] text-black placeholder:text-[#999999] outline-none focus:border-black transition"
                     />
                     <Search
@@ -416,7 +433,7 @@ const CatalogPage = () => {
                   })}
 
                   {visibleOptions.length === 0 && (
-                    <p className="text-xs text-gray-400">No matches found</p>
+                    <p className="text-xs text-gray-400">{t('noMatchesFound')}</p>
                   )}
                 </div>
               </div>
@@ -429,7 +446,7 @@ const CatalogPage = () => {
               onClick={handleShowProducts}
               className="w-full bg-[#fec80b] hover:bg-[#f0bc00] transition text-black fira font-normal text-[16px] py-3 rounded-[4px] cursor-pointer"
             >
-              Show products
+              {t('showProducts')}
             </button>
 
             {hasActiveFilters && (
@@ -438,7 +455,7 @@ const CatalogPage = () => {
                 onClick={handleResetFilters}
                 className="w-full text-xs text-gray-500 hover:text-black py-1.5 transition cursor-pointer"
               >
-                Reset filters
+                {t('resetFilters')}
               </button>
             )}
           </div>
@@ -449,7 +466,7 @@ const CatalogPage = () => {
           {sortedModels.length === 0 ? (
             <div className="py-12 text-center bg-white border border-dashed border-gray-200 rounded-md">
               <p className="text-gray-500 mb-3">
-                No models match the selected filters.
+                {t('noModelsMatch')}
               </p>
               {hasActiveFilters && (
                 <button
@@ -457,7 +474,7 @@ const CatalogPage = () => {
                   onClick={handleResetFilters}
                   className="text-sm bg-[#fec80b] px-4 py-2 rounded-sm font-medium cursor-pointer"
                 >
-                  Reset filters
+                  {t('resetFilters')}
                 </button>
               )}
             </div>
@@ -467,23 +484,31 @@ const CatalogPage = () => {
               {sortedModels.map((model) => {
                 const favKey = `${category.slug}-${model.id}`;
                 const isFav = favorites.includes(favKey);
+                const productUrl = `/catalog/${category.slug}/${model.slug}`;
 
                 return (
                   <div
                     key={favKey}
-                    className="bg-white border border-gray-100 rounded-md p-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex flex-col md:flex-row items-stretch gap-6"
+                    className="group bg-white border border-gray-100 rounded-md p-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition flex flex-col md:flex-row items-stretch gap-6"
                   >
-                    <div className="relative w-full md:w-[270px] h-[200px] shrink-0 overflow-hidden rounded-md bg-gray-100">
+                    <Link
+                      to={productUrl}
+                      className="relative block w-full md:w-[270px] h-[200px] shrink-0 overflow-hidden rounded-md bg-gray-100"
+                    >
                       {model.img && (
                         <img
                           src={model.img}
                           alt={model.title || model.name}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       )}
                       <button
                         type="button"
-                        onClick={() => toggleFavorite(favKey)}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          toggleFavorite(favKey);
+                        }}
                         aria-label="Add to favorites"
                         className="absolute top-3 right-3 text-gray-800 hover:text-red-500 transition cursor-pointer"
                       >
@@ -493,16 +518,19 @@ const CatalogPage = () => {
                           className={isFav ? 'fill-red-500 text-red-500' : ''}
                         />
                       </button>
-                    </div>
+                    </Link>
 
                     <div className="flex-1 min-w-0 flex flex-col justify-center py-1">
-                      <h2 className="fira text-[20px] font-medium text-gray-900 leading-snug mb-5">
+                      <Link
+                        to={productUrl}
+                        className="fira text-[20px] font-medium text-gray-900 hover:text-gray-600 leading-snug mb-5 transition"
+                      >
                         {model.name}
-                      </h2>
+                      </Link>
 
                       <div className="flex flex-col gap-2.5 text-[13px]">
                         <div className="flex items-baseline justify-between">
-                          <span className="text-gray-400 shrink-0">Brand</span>
+                          <span className="text-gray-400 shrink-0">{t('brand')}</span>
                           <span className="flex-1 border-b border-dotted border-gray-300 mx-2" />
                           <span className="text-gray-600 font-medium shrink-0">
                             {getBrandName(model)}
@@ -512,7 +540,7 @@ const CatalogPage = () => {
                         {model.vehicle_length && (
                           <div className="flex items-baseline justify-between">
                             <span className="text-gray-400 shrink-0">
-                              Dimensions of the vehicle
+                              {t('vehicleDimensions')}
                             </span>
                             <span className="flex-1 border-b border-dotted border-gray-300 mx-2" />
                             <span className="text-gray-600 shrink-0">
@@ -524,7 +552,7 @@ const CatalogPage = () => {
                         {model.payload_capacity && (
                           <div className="flex items-baseline justify-between">
                             <span className="text-gray-400 shrink-0">
-                              Load capacity, kg
+                              {t('loadCapacityKg')}
                             </span>
                             <span className="flex-1 border-b border-dotted border-gray-300 mx-2" />
                             <span className="text-gray-600 shrink-0">
@@ -537,22 +565,23 @@ const CatalogPage = () => {
 
                     <div className="w-full md:w-[210px] shrink-0 flex flex-col items-center justify-center gap-3 md:pl-4">
                       <h3 className="fira text-[20px] font-semibold text-gray-900 text-center">
-                        {formatPrice(model)}
+                        {displayPrice(model)}
                       </h3>
+
+                      <Link
+                        to={productUrl}
+                        className="w-full inline-flex items-center justify-center bg-[#fec80b] hover:bg-[#f0bc00] transition text-black fira font-medium text-[14px] py-2.5 rounded-[4px] cursor-pointer"
+                      >
+                        {t('readMore')}
+                      </Link>
 
                       <button
                         type="button"
-                        className="w-full bg-[#fec80b] hover:bg-[#f0bc00] transition text-black fira font-medium text-[14px] py-2.5 rounded-[4px] cursor-pointer"
+                        onClick={() => setQuoteProduct(model)}
+                        className="text-[14px] text-gray-800 hover:text-black hover:underline transition bg-transparent border-0 cursor-pointer"
                       >
-                        Read more
+                        {t('getQuote')}
                       </button>
-
-                      <a
-                        href="#"
-                        className="text-[14px] text-gray-800 hover:text-black hover:underline transition"
-                      >
-                        Get a quote
-                      </a>
                     </div>
                   </div>
                 );
@@ -564,23 +593,31 @@ const CatalogPage = () => {
               {sortedModels.map((model) => {
                 const favKey = `${category.slug}-${model.id}`;
                 const isFav = favorites.includes(favKey);
+                const productUrl = `/catalog/${category.slug}/${model.slug}`;
 
                 return (
                   <div
                     key={favKey}
-                    className="w-full h-full flex flex-col bg-white border border-[#ececec] rounded-[6px] overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] hover:border-gray-200 transition-all duration-200"
+                    className="group w-full h-full flex flex-col bg-white border border-[#ececec] rounded-[6px] overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] hover:border-gray-200 transition-all duration-200"
                   >
-                    <div className="relative w-full h-[230px] overflow-hidden bg-gray-100 shrink-0">
+                    <Link
+                      to={productUrl}
+                      className="relative block w-full h-[230px] overflow-hidden bg-gray-100 shrink-0"
+                    >
                       {model.img && (
                         <img
                           src={model.img}
                           alt={model.title || model.name}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       )}
                       <button
                         type="button"
-                        onClick={() => toggleFavorite(favKey)}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          toggleFavorite(favKey);
+                        }}
                         aria-label="Add to favorites"
                         className="absolute top-3 right-3 text-gray-800 hover:text-red-500 transition cursor-pointer"
                       >
@@ -590,40 +627,42 @@ const CatalogPage = () => {
                           className={isFav ? 'fill-red-500 text-red-500' : ''}
                         />
                       </button>
-                    </div>
+                    </Link>
 
                     <div className="px-4 pt-4 pb-4 flex flex-col flex-1">
-                      <p
+                      <Link
+                        to={productUrl}
                         title={model.name}
-                        className="fira text-[15px] leading-[1.35] text-gray-900 line-clamp-2 min-h-[41px] mb-2"
+                        className="fira text-[15px] leading-[1.35] text-gray-900 hover:text-gray-600 line-clamp-2 min-h-[41px] mb-2 transition"
                       >
                         {model.name}
-                      </p>
+                      </Link>
 
                       <h3 className="text-[19px] fira font-semibold text-black leading-tight mb-4">
-                        {formatPrice(model)}
+                        {displayPrice(model)}
                       </h3>
 
                       <div className="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            className="h-[38px] px-4 fira text-[13px] font-medium text-black bg-[#fec80b] hover:bg-[#f0bc00] active:scale-[0.98] transition rounded-[4px] whitespace-nowrap cursor-pointer"
+                          <Link
+                            to={productUrl}
+                            className="inline-flex items-center justify-center h-[38px] px-4 fira text-[13px] font-medium text-black bg-[#fec80b] hover:bg-[#f0bc00] active:scale-[0.98] transition rounded-[4px] whitespace-nowrap cursor-pointer"
                           >
-                            Read more
-                          </button>
+                            {t('readMore')}
+                          </Link>
                           
                             <ShoppingCart size={22} strokeWidth={1.7} />
                           
                         </div>
 
-                        <a
-                          href="#"
-                          className="flex items-center gap-1 text-[13px] font-medium text-gray-500 hover:text-black whitespace-nowrap transition shrink-0"
+                        <button
+                          type="button"
+                          onClick={() => setQuoteProduct(model)}
+                          className="flex items-center gap-1 text-[13px] font-medium text-gray-500 hover:text-black whitespace-nowrap transition shrink-0 bg-transparent border-0 cursor-pointer"
                         >
-                          <span>Get a quote</span>
+                          <span>{t('getQuote')}</span>
                           <Download size={13} strokeWidth={1.8} />
-                        </a>
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -633,6 +672,12 @@ const CatalogPage = () => {
           )}
         </div>
       </div>
+
+      <QuoteModal
+        isOpen={Boolean(quoteProduct)}
+        onClose={() => setQuoteProduct(null)}
+        productName={quoteProduct?.name}
+      />
     </section>
   );
 };

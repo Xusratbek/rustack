@@ -15,8 +15,8 @@ const CatologModal = ({ catalogModal, aboutModal, mediaModal }) => {
 
 
     return (
-        <div className={`${catalogModal || aboutModal || mediaModal ? 'block' : 'hidden'} absolute z-48 top-[19%]  w-full h-[100vh] duration-300 bg-[#F9F9F9]`}>
-            <div className='container py-4 grid grid-cols-3 max-sm:grid-cols-1 max-md:grid-cols-2 max-md:gap-6  gap-8 overflow-y-auto'>
+        <div className={`${catalogModal || aboutModal || mediaModal ? 'block' : 'hidden'} fixed inset-x-0 top-[118px] sm:top-[136px] lg:top-[146px] bottom-0 z-50 w-full overflow-y-auto duration-300 bg-[#F9F9F9]`}>
+            <div className='container px-4 xl:px-0 py-6 pb-12 grid grid-cols-3 max-sm:grid-cols-1 max-md:grid-cols-2 max-md:gap-6 gap-8'>
                 <div className='flex flex-col gap-4'>
                     <h3 onClick={() => setHoursModalOpen((e) => !e)} className='fira flex items-center gap-2 font-extrabold text-2xl '>
                             {t("categories")}
@@ -59,7 +59,7 @@ const CatologModal = ({ catalogModal, aboutModal, mediaModal }) => {
                 </div>
                 <div className='flex justify-between  max-lg:flex-col max-md:gap-4 max-lg:justify-start max-lg:gap-12'>
                     <div className='flex flex-col gap-4'>
-                        <h3 className='fira font-extrabold text-2xl '>Media</h3>
+                        <h3 className='fira font-extrabold text-2xl '>{t("media")}</h3>
                         <ul className='flex flex-col gap-4 [&>a]:hover:text-[#fec80b] [&>a]:duration-200 fira text-base font-normal leading-[130%]'>
                             <Link >{t("photo_gallery")}</Link>
                             <Link>{t("video")}</Link>

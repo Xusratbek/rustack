@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import categories from '../../data/categories.js'
 
 const customTitles = {
@@ -10,6 +11,7 @@ const getTitle = (item) =>
   customTitles[item.slug] || item.title.replace(/-/g, ' ')
 
 const Catalog = () => {
+  const { t } = useTranslation();
   const items = Object.values(categories[0])
 
   return (
@@ -25,10 +27,10 @@ const Catalog = () => {
                        hover:border-yellow-400 hover:shadow-[0_0_14px_rgba(250,204,21,0.45)]"
           >
             <h3 className="fira text-lg font-normal leading-tight text-black sm:text-xl lg:text-[22px] xl:text-[24px]">
-              {getTitle(item)}
+              {t(`cat_${item.slug}`, { defaultValue: getTitle(item) })}
             </h3>
             <p className="mt-1 text-sm text-gray-400 sm:text-base">
-              {item.trak.length} models
+              {item.trak.length} {item.trak.length === 1 ? t('model') : t('models')}
             </p>
 
             <div className="flex min-h-0 flex-1 items-end justify-center pb-3 sm:pb-5 lg:pb-6">

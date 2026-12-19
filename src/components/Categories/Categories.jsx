@@ -4,6 +4,7 @@ import left from '../../assets/images/left.svg'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Navigation } from 'swiper/modules'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import 'swiper/css'
 import '../../index.css'
@@ -12,11 +13,13 @@ import data from '../../data/categories.js'
 const categoryList = Object.values(data[0])
 
 const Categories = () => {
+  const { t } = useTranslation();
+
   return (
-    <div className='py-16'>
-      <div className='flex justify-between items-center'>
-        <h2 className='fira font-medium text-4xl'>Categories</h2>
-        <div className='flex gap-4'>
+    <div className='py-10 md:py-16 px-4 xl:px-0'>
+      <div className='flex justify-between items-center gap-4'>
+        <h2 className='fira font-medium text-2xl sm:text-3xl md:text-4xl'>{t("categories")}</h2>
+        <div className='flex gap-4 shrink-0'>
           <button
             id='category-prev'
             className='border hover:bg-[#FEC80B] transition-all duration-300 ease-in-out w-[39px] h-[39px] rounded-sm flex items-center justify-center border-[#000000]'
@@ -57,14 +60,14 @@ const Categories = () => {
             <SwiperSlide key={item.slug}>
               <Link
                 to={`/catalog/${item.slug}`}
-                className='relative block h-[340px] rounded-lg border border-[#E5E5E5] bg-white overflow-hidden hover:shadow-md transition-shadow duration-300'
+                className='relative block h-[300px] sm:h-[340px] rounded-lg border border-[#E5E5E5] bg-white overflow-hidden hover:shadow-md transition-shadow duration-300'
               >
-                <div className='p-5'>
-                  <h3 className='fira text-2xl leading-tight text-black'>
-                    {item.title.replace(/-/g, ' ')}
+                <div className='p-4 sm:p-5'>
+                  <h3 className='fira text-xl sm:text-2xl leading-tight text-black'>
+                    {t(`cat_${item.slug}`, { defaultValue: item.title.replace(/-/g, ' ') })}
                   </h3>
                   <p className='text-gray-400 mt-1'>
-                    {count} {count === 1 ? 'model' : 'models'}
+                    {count} {count === 1 ? t("model") : t("models")}
                   </p>
                 </div>
 

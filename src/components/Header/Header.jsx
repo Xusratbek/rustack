@@ -152,11 +152,11 @@ const Header = () => {
 
   return (
     <>
-      <header className='container pt-3.5 max-lg:pt-3 max-lg:pb-1 max-lg:px-4 max-xl:px-[1%] pb-2 flex justify-between w-full  '>
-        <div className='flex items-center gap-1.5' >
+      <header className='container pt-3.5 max-lg:pt-3 max-lg:pb-2 px-4 xl:px-0 pb-2 flex justify-between items-center gap-3 w-full'>
+        <div className='flex items-center gap-1.5 min-w-0' >
 
-          <a href="/">
-            <img src={logo} alt="logo" />
+          <a href="/" className='shrink-0'>
+            <img src={logo} alt="logo" className='max-sm:h-8 max-sm:w-auto' />
           </a>
           <div className='h-5.75 w-0.5 bg-[#FEC80B] max-lg:hidden '>
 
@@ -168,7 +168,7 @@ const Header = () => {
 
         </div>
 
-        <div className='flex justify-between gap-[80px] max-lg:gap-[30px] items-center '>
+        <div className='flex justify-between gap-[80px] max-xl:gap-[30px] max-sm:gap-3 items-center shrink-0'>
           <a ref={hoursModalRef} className='flex max-sm:hidden flex-col relative'>
             <button onClick={() => setHoursModalOpen((v) => !v)} className='flex w-full max-sm:hidden max-lg:hidden items-center justify-end gap-1 '>
               <span className='max-w-5xl max-sm:hidden text-[16px] leading-[1.3]'>{t("workingHours")}</span>
@@ -215,8 +215,8 @@ const Header = () => {
         </div>
       </header>
       <hr className='text-[#FEC80B]' />
-      <div className='container  max-xl:px-4 max-lg:px-4 max-lg:pt-8  max-sm:justify-between flex items-center gap-10 justify-between container pt-2 pb-6 '>
-        <div className='flex gap-8 items-center'>
+      <div className='px-4 xl:px-0 max-lg:pt-4 max-lg:pb-4 flex items-center gap-4 sm:gap-10 justify-between container pt-2 pb-6'>
+        <div className='flex gap-4 sm:gap-8 items-center'>
           <div>
             <button onClick={toggleCatalog} className='flex gap-4 max-lg:gap-1  px-5 py-2.5  bg-[#fec80b] rounded-sm border-none  items-center'>
               <div className='flex flex-col gap-1 items-center'>
@@ -262,7 +262,7 @@ const Header = () => {
           </nav>
         </div>
 
-        <div className='flex gap-5 items-center max-md:gap-3 '>
+        <div className='flex gap-5 items-center max-md:gap-3 shrink-0'>
           <div className='w-[312px] py-2  max-xl:hidden rounded-3xl flex focus-within:shadow-[0px_0px_8px_rgba(254,200,11,0.4)] px-4 border border-solid border-[#FEC80B]'>
             <input className='outline-none w-[93%]' type="text" />
             <button>

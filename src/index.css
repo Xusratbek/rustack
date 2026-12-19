@@ -10,6 +10,10 @@ html {
   scrollbar-gutter: stable;
 }
 
+body {
+  overflow-x: clip;
+}
+
 .fira {
   font-family: "Fira Sans";
 }
@@ -88,6 +92,18 @@ input[type="checkbox"]:checked::after {
 .swiper {
   height: 526px;
  
+}
+
+@media (max-width: 1023px) {
+  .main-swiper {
+    height: 440px;
+  }
+}
+
+@media (max-width: 767px) {
+  .main-swiper {
+    height: 360px;
+  }
 }
 
 .ant-space-item {

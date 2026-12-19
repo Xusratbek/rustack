@@ -1,42 +1,45 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 const Suppliers = () => {
-  return (
-    <section className='container '>
+  const { t } = useTranslation();
 
-        <h1 className='text-[32px] leading-[1.18] font-medium mb-[32px] fira'>Поставщикам и партнёрам</h1>
-        <h3 className='text-[32px] leading-[1.18] font-medium mb-[32px] fira'>ООО «Рустрак» приглашает к сотрудничеству.</h3>
-        <p className='text-[18px] fira  mb-[35px] leading-[1.5] max-w-[882px] '>Наша компания 17 лет работает на рынке производства и продажи коммерческого транспорта и спецтехники и прочно занимает ведущие позиции на российском рынке.</p> 
-        <p className='text-[18px] leading-[1.5] max-w-[962px] fira '>Мы приглашаем к сотрудничеству поставщиков комплектующих, как одно из основных направлений развития компании.</p>
-        <p className='text-[18px] leading-[1.5] max-w-[882px] fira mb-[35px]'>Наша компания заинтересована в долгосрочном и эффективном сотрудничестве.</p>
-        <p className='text-[18px] fira leading-[1.5] max-w-[882px] mb-[35px]'>Мы ценим в партнёрах:</p>
-        <ul className='flex flex-col gap-3 mb-[35px]'>
-            <li className='flex gap-4'>
-                <div className='flex items-center justify-center w-[32px] h-[32px] bg-[#FEC80B] font-medium text-[20px] rounded-[50%] '>1</div>
-                <p className='text-[18px] leading-[1.5] max-w-[882px] fira'>Высококачественную продукцию;</p>
+  return (
+    <section className='container px-4 xl:px-0 pb-12'>
+
+        <h1 className='text-2xl sm:text-[32px] leading-[1.18] font-medium mb-4 sm:mb-[32px] fira'>{t("suppliersTitle")}</h1>
+        <h3 className='text-xl sm:text-[32px] leading-[1.18] font-medium mb-5 sm:mb-[32px] fira'>{t("suppliersSubtitle")}</h3>
+        <p className='text-base sm:text-[18px] fira mb-6 sm:mb-[35px] leading-[1.5] max-w-[882px] '>{t("suppliersP1")}</p> 
+        <p className='text-base sm:text-[18px] leading-[1.5] max-w-[962px] fira '>{t("suppliersP2")}</p>
+        <p className='text-base sm:text-[18px] leading-[1.5] max-w-[882px] fira mb-6 sm:mb-[35px]'>{t("suppliersP3")}</p>
+        <p className='text-base sm:text-[18px] fira leading-[1.5] max-w-[882px] mb-5 sm:mb-[35px]'>{t("suppliersValue")}</p>
+        <ul className='flex flex-col gap-3 mb-6 sm:mb-[35px]'>
+            <li className='flex gap-4 items-start'>
+                <div className='flex items-center justify-center w-[32px] h-[32px] shrink-0 bg-[#FEC80B] font-medium text-lg sm:text-[20px] rounded-[50%] '>1</div>
+                <p className='text-base sm:text-[18px] leading-[1.5] max-w-[882px] fira'>{t("suppliersV1")}</p>
             </li>
-            <li className='flex gap-4'>
-                <div className='flex items-center justify-center w-[32px] h-[32px] bg-[#FEC80B] font-medium text-[20px] rounded-[50%] '>2</div>
-                <p className='text-[18px] leading-[1.5] max-w-[882px] fira'>Гибкую ценовую политику;</p>
+            <li className='flex gap-4 items-start'>
+                <div className='flex items-center justify-center w-[32px] h-[32px] shrink-0 bg-[#FEC80B] font-medium text-lg sm:text-[20px] rounded-[50%] '>2</div>
+                <p className='text-base sm:text-[18px] leading-[1.5] max-w-[882px] fira'>{t("suppliersV2")}</p>
             </li>
-            <li className='flex gap-4'>
-                <div className='flex items-center justify-center w-[32px] h-[32px] bg-[#FEC80B] font-medium text-[20px] rounded-[50%] '>3</div>
-                <p className='text-[18px] leading-[1.5] max-w-[882px] fira'>Регулярное информирование об ассортименте и складских остатках продукции;</p>
+            <li className='flex gap-4 items-start'>
+                <div className='flex items-center justify-center w-[32px] h-[32px] shrink-0 bg-[#FEC80B] font-medium text-lg sm:text-[20px] rounded-[50%] '>3</div>
+                <p className='text-base sm:text-[18px] leading-[1.5] max-w-[882px] fira'>{t("suppliersV3")}</p>
             </li>
-            <li className='flex gap-4'>
-                <div className='flex items-center justify-center w-[32px] h-[32px] bg-[#FEC80B] font-medium text-[20px] rounded-[50%] '>4</div>
-                <p className='text-[18px] leading-[1.5] max-w-[882px] fira'>Минимальные сроки поставки.</p>
+            <li className='flex gap-4 items-start'>
+                <div className='flex items-center justify-center w-[32px] h-[32px] shrink-0 bg-[#FEC80B] font-medium text-lg sm:text-[20px] rounded-[50%] '>4</div>
+                <p className='text-base sm:text-[18px] leading-[1.5] max-w-[882px] fira'>{t("suppliersV4")}</p>
             </li>
         </ul>
-        <p className='text-[18px] mb-[35px] leading-[1.5] max-w-[882px] fira'>Основные принципы ООО «РусТрак» при взаимодействии с партнёрами:</p>
-        <ul className='text-[18px] leading-[1.5] fira mb-[35px]'>
+        <p className='text-base sm:text-[18px] mb-5 sm:mb-[35px] leading-[1.5] max-w-[882px] fira'>{t("suppliersPrinciplesTitle")}</p>
+        <ul className='text-base sm:text-[18px] leading-[1.5] fira mb-6 sm:mb-[35px]'>
             
-            <li>- Доверие,</li>
-            <li>- честность,</li>
-            <li>- взаимопомощь;</li>
+            <li>{t("suppliersPr1")}</li>
+            <li>{t("suppliersPr2")}</li>
+            <li>{t("suppliersPr3")}</li>
         </ul>
-        <p className='text-[18px] fira leading-[1.5] w-[75%]'>Долгосрочное сотрудничество на взаимовыгодной основе. Обязательность и точность выполнения договоренностей. Соблюдение международных норм деловой этики.</p>
-        <p className='text-[18px] leading-[1.5] max-w-[882px] fira'>Всегда рады Вам!</p>
+        <p className='text-base sm:text-[18px] fira leading-[1.5] w-full lg:w-[75%]'>{t("suppliersClosing1")}</p>
+        <p className='text-base sm:text-[18px] leading-[1.5] max-w-[882px] fira'>{t("suppliersClosing2")}</p>
         
          
     </section>
